@@ -42,20 +42,25 @@ exportação, então o que aparece na tela é exatamente o que vai para o arquiv
   sozinho as correções de baixo risco, sempre com desfazer. Também compara a
   imagem da página do PDF com o texto, para achar o que sumiu na conversão
   ([docs/conversao.md](docs/conversao.md), seções 4 e 5)
-- **Edita** parágrafo a parágrafo, com salvamento automático
+- **Edita** parágrafo a parágrafo, com salvamento automático, numa bancada de
+  painéis encaixáveis: texto formatado, a página do PDF original ao lado,
+  estilos de parágrafo e espaço entre blocos ([docs/editor.md](docs/editor.md))
 - **Mostra a prévia** de cada capítulo como ele vai aparecer no leitor
 - **Traduz** com OpenAI, Anthropic, Google Gemini, qualquer endpoint compatível
   (OpenRouter, DeepSeek, Groq), modelos locais via LM Studio e Ollama, ou,
   em modo experimental, com a sua assinatura do Claude, pelo Claude Code
   ([docs/provedores.md](docs/provedores.md))
-- **Exporta** EPUB 3 válido, com a tradução ou com o original
+- **Exporta** EPUB 3 válido, com a tradução, com o original ou bilíngue,
+  parágrafo a parágrafo ou frase a frase ([docs/traducao.md](docs/traducao.md))
 
 ## Documentação
 
 | Assunto | Arquivo |
 | ------- | ------- |
 | Formato EPUB, aparelhos compatíveis, ferramentas, IA local no Mac, decisões técnicas | [docs/guia.md](docs/guia.md) |
-| Por que converter PDF é difícil, limitações, papel do preview, custos de IA | [docs/conversao.md](docs/conversao.md) |
+| Por que converter PDF é difícil, limitações, papel do preview, revisão por IA, custos | [docs/conversao.md](docs/conversao.md) |
+| A bancada: painéis, áreas de trabalho, PDF original, estilos, espaçamento, atalhos | [docs/editor.md](docs/editor.md) |
+| Formatos do livro traduzido: só a tradução, bilíngue, frase a frase | [docs/traducao.md](docs/traducao.md) |
 | Licenças das dependências e a armadilha do AGPL | [docs/licencas.md](docs/licencas.md) |
 | Provedores de IA, inclusive o Claude pela assinatura (experimental) | [docs/provedores.md](docs/provedores.md) |
 | Variáveis de ambiente, dados, IA local, rede, OCR em outros idiomas | [docs/configuracao.md](docs/configuracao.md) |
@@ -130,7 +135,8 @@ O primeiro build leva alguns minutos. Com `INTERLINEAR_WITH_CLAUDE=1` no
    livro guarda os seus idiomas e o seu provedor (troque em **Trocar**, na
    nota do capítulo); um livro vindo da conversão pergunta isso no primeiro
    **Traduzir**
-5. **Exportar EPUB → Traduzido**
+5. **Exportar EPUB → Traduzido**, ou bilíngue. O formato do livro fica em
+   **Trocar** ([docs/traducao.md](docs/traducao.md))
 
 ### Escolhendo um modelo
 

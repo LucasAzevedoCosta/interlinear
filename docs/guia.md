@@ -10,7 +10,11 @@ vez, comece por aqui.
 | ------- | ---- |
 | Como rodar, instalar, usar | [`../README.md`](../README.md) |
 | Formato EPUB, aparelhos, ferramentas, IA local, decisões técnicas | este arquivo |
-| Por que converter PDF é difícil, limitações, papel do preview, custos de IA | [`conversao.md`](conversao.md) |
+| Por que converter PDF é difícil, limitações, papel do preview, revisão por IA, custos | [`conversao.md`](conversao.md) |
+| A bancada: painéis, PDF original, estilos, espaçamento, atalhos | [`editor.md`](editor.md) |
+| Formatos do livro traduzido: só a tradução, bilíngue, frase a frase | [`traducao.md`](traducao.md) |
+| Provedores de IA, inclusive o Claude pela assinatura | [`provedores.md`](provedores.md) |
+| Variáveis de ambiente, dados, rede, OCR em outros idiomas | [`configuracao.md`](configuracao.md) |
 | Licenças das dependências e a armadilha do AGPL | [`licencas.md`](licencas.md) |
 
 ---
@@ -241,17 +245,36 @@ backend/app/
     importer.py    arquivo enviado → documento, com progresso e resumo
     pdf_extract.py PDF → blocos, via pistas tipográficas
     ocr.py         páginas escaneadas → linhas, via Tesseract
+    page_image.py  página do PDF → imagem (painel do original, revisão visual)
     structure.py   blocos → capítulos
-    epub_write.py  capítulos → EPUB 3
+    editing.py     juntar, apagar, inserir: as edições de estrutura
+    review.py      trechos que a conversão provavelmente errou
+    styles.py      estilos de parágrafo, ajuste por bloco, CSS
+    sentences.py   divisão em frases, para o frase a frase
+    epub_write.py  capítulos → EPUB 3 (só a tradução, original, bilíngue)
     epub_read.py   EPUB → blocos
     storage.py     projetos em disco, gravação atômica
   ai/
     base.py        interface comum, retentativa com espera exponencial
-    providers.py   OpenAI, Anthropic, Google, Ollama, LM Studio
-    translator.py  lotes, glossário, contexto, verificação de formato
-  jobs.py          tarefas em segundo plano: importação e tradução
+    providers.py   OpenAI, Anthropic, Google, Ollama, LM Studio, Claude Code
+    translator.py  lotes, glossário, contexto, verificação de formato,
+                   tradução alinhada frase a frase
+    reviewer.py    revisão da conversão: propostas para os trechos duvidosos
+    visual_reviewer.py  revisão pela imagem da página
+    review_validation.py  confere cada proposta contra o livro
+    review_apply.py       sugestões: aplicar, rejeitar, desfazer
+  jobs.py          tarefas em segundo plano: importação, tradução, revisão
   routes/          HTTP
 frontend/          JavaScript puro, sem build
+  app.js           a bancada, as etapas, as configurações
+  layout.js        painéis encaixáveis e áreas de trabalho
+  original.js      painel com a página do PDF
+  richtext.js      campo de texto formatado
+  typography.js    painéis de tipografia
+  spacing.js       espaço entre blocos e o "+" entre eles
+  tools.js         barra de ferramentas e atalhos
+  history.js       desfazer e refazer da formatação
+  vendor/          dockview-core, o encaixe dos painéis
 ```
 
 A regra que mantém isso navegável: **`core/` não importa nada de `ai/` nem de
@@ -327,18 +350,14 @@ revisão é só de sentido.
 
 Em ordem de retorno sobre esforço:
 
-1. **Marcação automática de suspeitos.** Regras triviais (parágrafo começando
-   em minúscula, título longo demais, bloco de um caractere) marcadas na
-   margem, com um "ir para o próximo suspeito". Transforma horas de revisão em
-   minutos.
-2. **IA como árbitro dos suspeitos.** Mesma marcação do item 1, mas roteada
-   para um modelo pequeno antes de chegar ao humano. Custa centavos. Serve
-   também para o hífen que as regras não decidem.
-3. **Expor os limiares na interface**, para calibrar por livro sem editar
+1. **EPUB frase a frase.** A tradução alinhada já é feita e guardada; falta o
+   XHTML que intercala as frases ([`traducao.md`](traducao.md), seção 4).
+2. **Expor os limiares na interface**, para calibrar por livro sem editar
    código.
 
 Itálico e negrito na extração, imagens do PDF, o hífen de palavra composta,
-duas colunas, notas de rodapé, tabelas e OCR, que já estiveram nesta lista,
+duas colunas, notas de rodapé, tabelas, OCR, a marcação automática de
+suspeitos e a revisão deles por IA, que já estiveram nesta lista,
 estão feitos.
 
 ---
