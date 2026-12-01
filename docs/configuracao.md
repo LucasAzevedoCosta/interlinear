@@ -28,6 +28,20 @@ docker compose up -d     # recria o container com os valores novos
 
 Usar as variáveis de ambiente evita gravar chave nenhuma em disco.
 
+## Construir a partir do código
+
+Em vez de baixar a imagem publicada, dá para construí-la você mesmo:
+
+```bash
+git clone https://github.com/LucasAzevedoCosta/interlinear.git
+cd interlinear
+docker compose up -d --build
+```
+
+O primeiro build leva alguns minutos. Com `INTERLINEAR_WITH_CLAUDE=1` no
+`.env`, a imagem construída inclui o Claude Code. Para modificar o código,
+veja o [CONTRIBUTING.md](../CONTRIBUTING.md).
+
 ## Dados
 
 Projetos e preferências (inclusive as chaves de API salvas pela tela) ficam no

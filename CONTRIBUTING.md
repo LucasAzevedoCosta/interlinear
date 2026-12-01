@@ -4,6 +4,10 @@ Obrigado pelo interesse no Interlinear. Este guia explica como preparar o
 ambiente, o que o projeto espera de um pull request e as poucas regras que
 mantêm o código navegável.
 
+Primeira vez contribuindo? Comece pelo
+[passo a passo da primeira contribuição](docs/primeira-contribuicao.md), que
+vai do fork ao pull request.
+
 ## Antes de começar
 
 - **Bug ou ideia pequena:** abra uma [issue](https://github.com/LucasAzevedoCosta/interlinear/issues)

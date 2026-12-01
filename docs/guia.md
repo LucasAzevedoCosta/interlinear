@@ -13,8 +13,9 @@ vez, comece por aqui.
 | Por que converter PDF é difícil, limitações, papel do preview, revisão por IA, custos | [`conversao.md`](conversao.md) |
 | A bancada: painéis, PDF original, estilos, espaçamento, atalhos | [`editor.md`](editor.md) |
 | Formatos do livro traduzido: só a tradução, bilíngue, frase a frase | [`traducao.md`](traducao.md) |
-| Provedores de IA, inclusive o Claude pela assinatura | [`provedores.md`](provedores.md) |
+| Provedores de IA, escolha de modelo, glossário, Claude pela assinatura | [`provedores.md`](provedores.md) |
 | Variáveis de ambiente, dados, rede, OCR em outros idiomas | [`configuracao.md`](configuracao.md) |
+| Como contribuir pela primeira vez | [`primeira-contribuicao.md`](primeira-contribuicao.md) |
 | Licenças das dependências e a armadilha do AGPL | [`licencas.md`](licencas.md) |
 
 ---

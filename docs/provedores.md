@@ -13,6 +13,40 @@ provedor ativo.
 | LM Studio, Ollama | nada: roda na sua máquina | o programa aberto, com um modelo |
 | **Claude pela assinatura** (experimental) | sai dos limites do seu plano Pro ou Max | imagem `claude` e login no container |
 
+## Escolhendo um modelo
+
+Para tradução literária, o custo é dominado pelo volume: um romance de 100 mil
+palavras gasta na casa de 250 a 400 mil tokens de entrada e outro tanto de
+saída. Compensa testar um capítulo em dois ou três modelos e comparar antes de
+soltar o livro inteiro. Estimativas de custo por modelo estão no
+[guia](guia.md#6-o-essencial-sobre-conversão-e-custos).
+
+O campo **Modelo** busca a lista no próprio serviço assim que há chave (ou
+direto, nos locais), sem precisar salvar antes: os mais novos vêm primeiro,
+com nome e data quando o serviço informa, e modelos que não traduzem
+(embeddings, áudio, imagem) ficam de fora. Digite para filtrar; um nome fora
+da lista também vale, se o serviço aceitar.
+
+Modelos locais (LM Studio, Ollama) não têm custo por token e mantêm o texto na
+sua máquina, ao preço de mais tempo de processamento. Num Mac com Apple
+Silicon, um modelo de 12B a 14B em 4 bits é um bom ponto de partida (detalhes
+no [guia](guia.md#4-rodar-ia-local-num-mac)).
+
+A revisão visual da conversão manda a imagem da página, então pede um modelo
+com visão ([conversao.md](conversao.md)).
+
+## Glossário
+
+Em **Configurações → Glossário**, um par por linha:
+
+```
+Shire = Condado
+Baggins = Bolseiro
+```
+
+O glossário vai em todo lote enviado ao modelo, e é o que mantém nomes e
+termos iguais do começo ao fim do livro.
+
 ## Claude pela assinatura (experimental)
 
 Traduz usando o seu plano Claude Pro ou Max, sem chave de API e sem cobrança
