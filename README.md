@@ -9,7 +9,7 @@ escolher, inclusive em versão bilíngue.
 Roda no seu computador, dentro do Docker. Nenhum texto sai dele, a não ser
 para o provedor de IA que você configurar.
 
-![A bancada: capítulos, texto e prévia da página](docs/bancada.png)
+![A bancada traduzindo Alice no País das Maravilhas: capítulos, o original em inglês acima de cada tradução e a prévia do EPUB bilíngue](docs/bancada.png)
 
 ## Por que existe
 
