@@ -9,7 +9,7 @@ A seção de cada versão vira o texto do GitHub Release (veja
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-11-24
+## [0.1.0] - 2026-12-01
 
 Primeira versão pública.
 
@@ -24,15 +24,46 @@ Primeira versão pública.
   página seguinte), tabelas e páginas de duas colunas.
 - Etapas separadas de conversão e de tradução, com o original sempre guardado
   ao lado da tradução e traduções desatualizadas refeitas sob demanda.
+- Marcação dos trechos que a conversão provavelmente errou (parágrafo
+  partido, cabeçalho ou número de página que escapou, título longo demais,
+  capítulo curto), com a evidência e a contagem por capítulo.
+- Revisão da conversão por IA: o modelo propõe uma operação de uma lista
+  fechada (juntar, trocar o tipo, apagar, corrigir o texto...) para cada
+  trecho duvidoso, e cada proposta é conferida contra o livro antes de virar
+  sugestão. Sugestões no próprio bloco e num painel, com aplicar e rejeitar,
+  uma a uma ou em grupo por confiança.
+- Revisão visual: a página do PDF vai como imagem para um modelo com visão,
+  que aponta texto que sumiu na extração, letra trocada pelo OCR e título
+  extraído como parágrafo.
+- Modo automático da revisão (opcional): aplica sozinho as correções de baixo
+  risco acima de um limite de confiança, com desfazer, e pode começar assim
+  que a importação de um PDF termina.
 - Editor bloco a bloco com salvamento automático: apagar, juntar e inserir
   blocos, com prévia ao vivo gerada pelo mesmo código da exportação.
+- Bancada com painéis encaixáveis (arrastar, agrupar em abas, soltar como
+  janela) e áreas de trabalho prontas ou salvas: Padrão, Foco no texto,
+  Prévia lado a lado e Tipografia.
+- Painel com a página do PDF original, que destaca o bloco selecionado e leva
+  ao bloco com um clique na página.
+- Texto editado já formatado (itálico, negrito, sobrescrito, subscrito), com
+  barra de ferramentas, atalhos e desfazer/refazer.
+- Estilos de parágrafo (prontos e do usuário) e ajuste por bloco, aplicados
+  igualmente na prévia e no EPUB, com painéis Propriedades, Parágrafo,
+  Caractere e Estilos de parágrafo.
+- Espaço entre blocos ajustável por uma alça, separador de cena, linha em
+  branco e quebra de página.
 - Tradução com OpenAI, Anthropic, Google Gemini, endpoints compatíveis
   (OpenRouter, DeepSeek, Groq), Ollama e LM Studio, com glossário, idiomas e
   provedor por livro.
 - Claude pela assinatura, pelo Claude Code dentro do container (experimental),
   com painel de conexão nas configurações.
 - Seletor de modelo com busca, que lista os modelos do serviço antes de salvar.
-- Exportação em EPUB 3, com a tradução ou com o original.
+- Livro bilíngue parágrafo a parágrafo: o original, menor e em itálico, antes
+  de cada parágrafo traduzido.
+- Tradução alinhada frase a frase: cada parágrafo traduzido frase por frase,
+  com o resumo do alinhamento por livro. Por enquanto, a exportação desse
+  formato sai igual à do bilíngue parágrafo a parágrafo.
+- Exportação em EPUB 3, com a tradução, com o original ou bilíngue.
 - Imagens Docker publicadas no GitHub Container Registry (amd64 e arm64), com e
   sem o Claude Code.
 
