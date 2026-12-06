@@ -15,10 +15,10 @@ from fastapi.testclient import TestClient  # noqa: E402
 from reportlab.lib.pagesizes import A5  # noqa: E402
 from reportlab.pdfgen import canvas  # noqa: E402
 
-from app.core.blocks import TRANSLATABLE, Block, Chapter, Document  # noqa: E402
-from app.core.epub_write import chapter_to_xhtml  # noqa: E402
-from app.core.pdf_extract import extract_blocks  # noqa: E402
-from app.deps import get_store, reset_caches  # noqa: E402
+from interlinear.core.blocks import TRANSLATABLE, Block, Chapter, Document  # noqa: E402
+from interlinear.core.epub_write import chapter_to_xhtml  # noqa: E402
+from interlinear.core.pdf_extract import extract_blocks  # noqa: E402
+from interlinear.deps import get_store, reset_caches  # noqa: E402
 
 WIDTH, HEIGHT = A5
 X = 40
@@ -144,7 +144,7 @@ def test_epub_escapa_celulas():
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("INTERLINEAR_DATA_DIR", str(tmp_path))
     reset_caches()
-    from app.main import app
+    from interlinear.main import app
 
     with TestClient(app, base_url="http://127.0.0.1") as test_client:
         yield test_client

@@ -105,9 +105,9 @@ Onde está cada coisa:
 
 | Pasta | O quê |
 | ----- | ----- |
-| `backend/app/core/` | Conversão de PDF e EPUB, estilos, exportação. Não depende de IA nem da web |
-| `backend/app/ai/` | Provedores, tradução e revisão por IA |
-| `backend/app/routes/` | A API HTTP que a interface chama |
+| `backend/interlinear/core/` | Conversão de PDF e EPUB, estilos, exportação. Não depende de IA nem da web |
+| `backend/interlinear/ai/` | Provedores, tradução e revisão por IA |
+| `backend/interlinear/routes/` | A API HTTP que a interface chama |
 | `frontend/` | A interface |
 | `tests/` | Os testes, um arquivo por assunto |
 | `docs/` | A documentação |

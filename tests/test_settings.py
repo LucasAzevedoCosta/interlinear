@@ -13,8 +13,14 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.config import ProviderProfile, Settings, SettingsStore, data_root  # noqa: E402
-from app.deps import reset_caches  # noqa: E402
+from interlinear.config import (  # noqa: E402
+    ProviderProfile,
+    Settings,
+    SettingsStore,
+    data_root,
+    default_data_dir,
+)
+from interlinear.deps import reset_caches  # noqa: E402
 
 
 @pytest.fixture
@@ -23,7 +29,7 @@ def client(tmp_path, monkeypatch):
     for name in ("OPENAI", "ANTHROPIC", "GOOGLE", "COMPAT"):
         monkeypatch.delenv(f"INTERLINEAR_{name}_KEY", raising=False)
     reset_caches()
-    from app.main import app
+    from interlinear.main import app
 
     with TestClient(app, base_url="http://127.0.0.1") as test_client:
         yield test_client
@@ -69,9 +75,30 @@ def test_variavel_de_ambiente_tem_prioridade(monkeypatch):
     assert settings.resolved_key(local) == ""
 
 
-def test_pasta_de_dados_e_o_volume_do_container(monkeypatch):
+def test_pasta_de_dados_vem_da_variavel(monkeypatch, tmp_path):
+    # É assim no container: o Dockerfile define /data.
+    monkeypatch.setenv("INTERLINEAR_DATA_DIR", str(tmp_path / "dados"))
+    assert data_root() == tmp_path / "dados"
+
+
+def test_sem_variavel_usa_a_pasta_de_dados_do_sistema(monkeypatch, tmp_path):
     monkeypatch.delenv("INTERLINEAR_DATA_DIR", raising=False)
-    assert data_root() == Path("/data")
+    monkeypatch.delenv("LOCALAPPDATA", raising=False)
+    monkeypatch.delenv("XDG_DATA_HOME", raising=False)
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+
+    assert default_data_dir("darwin") == tmp_path / "Library/Application Support/Interlinear"
+    assert default_data_dir("linux") == tmp_path / ".local/share/interlinear"
+    assert default_data_dir("win32") == tmp_path / "AppData/Local/Interlinear"
+    assert data_root() == default_data_dir()
+
+
+def test_pasta_de_dados_respeita_as_variaveis_do_sistema(monkeypatch, tmp_path):
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "local"))
+
+    assert default_data_dir("linux") == tmp_path / "xdg/interlinear"
+    assert default_data_dir("win32") == tmp_path / "local/Interlinear"
 
 
 def test_preferencias_corrompidas_nao_impedem_de_abrir(tmp_path):
@@ -110,8 +137,8 @@ def test_apagar_o_provedor_ativo_escolhe_outro(client):
 @pytest.fixture
 def listed_keys(monkeypatch):
     """Troca a listagem da OpenAI por uma que só anota a chave recebida."""
-    from app.ai import providers
-    from app.ai.base import ModelInfo
+    from interlinear.ai import providers
+    from interlinear.ai.base import ModelInfo
 
     keys: list[str] = []
 

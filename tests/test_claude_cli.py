@@ -19,8 +19,8 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.ai import translator as translator_module  # noqa: E402
-from app.ai.base import (  # noqa: E402
+from interlinear.ai import translator as translator_module  # noqa: E402
+from interlinear.ai.base import (  # noqa: E402
     Completion,
     Message,
     PlanLimitError,
@@ -29,9 +29,9 @@ from app.ai.base import (  # noqa: E402
     ProviderError,
     Usage,
 )
-from app.ai.providers import _reset_time, build_provider  # noqa: E402
-from app.ai.translator import TranslationSettings, Translator  # noqa: E402
-from app.core.blocks import Block  # noqa: E402
+from interlinear.ai.providers import _reset_time, build_provider  # noqa: E402
+from interlinear.ai.translator import TranslationSettings, Translator  # noqa: E402
+from interlinear.core.blocks import Block  # noqa: E402
 
 FAKE_CLI = r"""#!{python}
 import json, os, sys, time
@@ -222,11 +222,11 @@ def test_tarefa_espera_o_limite_renovar_e_continua(monkeypatch):
 def api(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
-    from app.deps import reset_caches
+    from interlinear.deps import reset_caches
 
     monkeypatch.setenv("INTERLINEAR_DATA_DIR", str(tmp_path / "dados"))
     reset_caches()
-    from app.main import app
+    from interlinear.main import app
 
     with TestClient(app, base_url="http://127.0.0.1") as client:
         yield client
@@ -276,11 +276,11 @@ def test_deslogado_ensina_o_caminho_do_docker_desktop(cli, monkeypatch):
 def test_testar_conexao_mostra_o_plano(cli, tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
-    from app.deps import reset_caches
+    from interlinear.deps import reset_caches
 
     monkeypatch.setenv("INTERLINEAR_DATA_DIR", str(tmp_path / "dados"))
     reset_caches()
-    from app.main import app
+    from interlinear.main import app
 
     with TestClient(app, base_url="http://127.0.0.1") as client:
         created = client.post(

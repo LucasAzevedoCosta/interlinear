@@ -12,9 +12,9 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.core.blocks import Block, Chapter, Document  # noqa: E402
-from app.core.review import find_suspects  # noqa: E402
-from app.deps import get_store, reset_caches  # noqa: E402
+from interlinear.core.blocks import Block, Chapter, Document  # noqa: E402
+from interlinear.core.review import find_suspects  # noqa: E402
+from interlinear.deps import get_store, reset_caches  # noqa: E402
 
 LONG = "Texto " + " ".join(["corrido"] * 200) + "."
 
@@ -135,7 +135,7 @@ def test_livro_de_um_capitulo_so_nao_e_curto():
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("INTERLINEAR_DATA_DIR", str(tmp_path))
     reset_caches()
-    from app.main import app
+    from interlinear.main import app
 
     with TestClient(app, base_url="http://127.0.0.1") as test_client:
         yield test_client

@@ -1,5 +1,6 @@
-# Imagem do Interlinear. O Interlinear só roda em container: este arquivo é a
-# única forma de executar o app, os testes e as ferramentas de qualidade.
+# Imagem do Interlinear. É a forma de executar os testes e as ferramentas de
+# qualidade, e uma das formas de usar o app (a outra é instalar o pacote:
+# pyproject.toml).
 #
 # Três estágios:
 #   base     sistema, Tesseract, usuário sem privilégios e dependências
@@ -19,12 +20,17 @@ ARG INTERLINEAR_WITH_CLAUDE=0
 
 # O login do Claude Code fica todo em /claude, um volume: sobrevive a rebuild.
 # A versão do Claude Code é a da imagem; reconstruir atualiza.
+# Fora do container, os padrões são outros (pasta de dados do sistema,
+# localhost); INTERLINEAR_IN_CONTAINER diz ao código onde ele está rodando.
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PIP_ROOT_USER_ACTION=ignore \
     INTERLINEAR_DATA_DIR=/data \
+    INTERLINEAR_IN_CONTAINER=1 \
+    INTERLINEAR_OLLAMA_URL=http://host.docker.internal:11434/v1 \
+    INTERLINEAR_LMSTUDIO_URL=http://host.docker.internal:1234/v1 \
     CLAUDE_CONFIG_DIR=/claude \
     DISABLE_AUTOUPDATER=1 \
     PATH=/home/interlinear/.local/bin:$PATH
@@ -100,4 +106,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=10s --retries=3 \
 
 # Dentro do container precisa escutar em 0.0.0.0 para a porta publicada
 # funcionar. Quem limita o acesso à máquina local é o compose (127.0.0.1:8000).
-CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "-m", "uvicorn", "interlinear.main:app", "--host", "0.0.0.0", "--port", "8000"]

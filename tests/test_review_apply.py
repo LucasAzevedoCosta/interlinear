@@ -16,11 +16,11 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.ai import review_apply  # noqa: E402
-from app.ai.base import Completion, Provider, ProviderConfig, ProviderError, Usage  # noqa: E402
-from app.ai.reviewer import Proposal  # noqa: E402
-from app.core.blocks import Block, Chapter, Document  # noqa: E402
-from app.deps import get_store, reset_caches  # noqa: E402
+from interlinear.ai import review_apply  # noqa: E402
+from interlinear.ai.base import Completion, Provider, ProviderConfig, ProviderError, Usage  # noqa: E402
+from interlinear.ai.reviewer import Proposal  # noqa: E402
+from interlinear.core.blocks import Block, Chapter, Document  # noqa: E402
+from interlinear.deps import get_store, reset_caches  # noqa: E402
 
 LONG = "Texto " + " ".join(["corrido"] * 200) + "."
 
@@ -263,7 +263,7 @@ def good_reply(targets):
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("INTERLINEAR_DATA_DIR", str(tmp_path))
     reset_caches()
-    from app.main import app
+    from interlinear.main import app
 
     with TestClient(app, base_url="http://127.0.0.1") as test_client:
         yield test_client
@@ -272,7 +272,7 @@ def client(tmp_path, monkeypatch):
 
 @pytest.fixture
 def fake(monkeypatch):
-    from app.routes import review as review_routes
+    from interlinear.routes import review as review_routes
 
     holder = SimpleNamespace(provider=Scripted(good_reply))
     profile = SimpleNamespace(label="Falso", model="falso-1")

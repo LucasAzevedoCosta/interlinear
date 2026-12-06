@@ -13,7 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.ai.base import (  # noqa: E402
+from interlinear.ai.base import (  # noqa: E402
     Completion,
     Message,
     PlanLimitError,
@@ -22,9 +22,9 @@ from app.ai.base import (  # noqa: E402
     ProviderError,
     Usage,
 )
-from app.ai.reviewer import Reviewer, build_cases, format_case, parse_reply  # noqa: E402
-from app.core.blocks import Block, Chapter, Document  # noqa: E402
-from app.core.review import find_suspects  # noqa: E402
+from interlinear.ai.reviewer import Reviewer, build_cases, format_case, parse_reply  # noqa: E402
+from interlinear.core.blocks import Block, Chapter, Document  # noqa: E402
+from interlinear.core.review import find_suspects  # noqa: E402
 
 LONG = "Texto " + " ".join(["corrido"] * 200) + "."
 

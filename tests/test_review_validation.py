@@ -10,9 +10,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.ai.review_validation import changed_chars, validate  # noqa: E402
-from app.ai.reviewer import Proposal  # noqa: E402
-from app.core.blocks import Block, Chapter, Document  # noqa: E402
+from interlinear.ai.review_validation import changed_chars, validate  # noqa: E402
+from interlinear.ai.reviewer import Proposal  # noqa: E402
+from interlinear.core.blocks import Block, Chapter, Document  # noqa: E402
 
 LONG = "Texto " + " ".join(["corrido"] * 60) + "."
 

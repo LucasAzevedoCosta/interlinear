@@ -48,8 +48,8 @@ jobs:
 
           grep -q "^version = \"$version\"$" pyproject.toml \
             || { echo "::error::pyproject.toml não está na versão $version"; exit 1; }
-          grep -q "version=\"$version\"" backend/app/main.py \
-            || { echo "::error::backend/app/main.py não está na versão $version"; exit 1; }
+          grep -q "version=\"$version\"" backend/interlinear/main.py \
+            || { echo "::error::backend/interlinear/main.py não está na versão $version"; exit 1; }
 
           awk -v v="$version" '
             $0 ~ "^## \\[" v "\\]" { found = 1; next }

@@ -15,8 +15,8 @@ from reportlab.lib.pagesizes import A5  # noqa: E402
 from reportlab.lib.utils import ImageReader  # noqa: E402
 from reportlab.pdfgen import canvas  # noqa: E402
 
-from app.core import ocr  # noqa: E402
-from app.core.pdf_extract import ExtractionReport, Line, extract_blocks  # noqa: E402
+from interlinear.core import ocr  # noqa: E402
+from interlinear.core.pdf_extract import ExtractionReport, Line, extract_blocks  # noqa: E402
 
 WIDTH, HEIGHT = A5
 X = 50
@@ -120,7 +120,7 @@ def test_tamanho_do_corpo_absorve_o_ruido_do_ocr():
 
 def test_margem_com_ruido_nao_perde_para_o_recuo():
     """Margem em 50,4 e 50,6 se dividia entre 50 e 51 e empatava com o recuo."""
-    from app.core.pdf_extract import _group_into_paragraphs
+    from interlinear.core.pdf_extract import _group_into_paragraphs
 
     def line(x0: float, top: float, text: str) -> Line:
         return Line(text, 11.0, False, False, x0, 300, top, 1, 595)

@@ -308,7 +308,7 @@ Regras que custam zero:
 Essa marcação é também **a porta de entrada da IA**: os mesmos blocos marcados
 são exatamente os que vale a pena mandar para um modelo decidir.
 
-**Implementado** em `backend/app/core/review.py` (rota
+**Implementado** em `backend/interlinear/core/review.py` (rota
 `GET /api/projects/{id}/suspects`). Na etapa de conversão, o bloco suspeito
 ganha uma borda pontilhada âmbar e uma linha dizendo o motivo; a lista de
 capítulos mostra quantos há em cada um, e "Ir para o próximo" leva de um ao

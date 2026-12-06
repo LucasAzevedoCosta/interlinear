@@ -11,7 +11,7 @@ from lxml import etree
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.core.sentences import join_sentences, split_sentences  # noqa: E402
+from interlinear.core.sentences import join_sentences, split_sentences  # noqa: E402
 
 
 # ------------------------------------------------------------ o básico

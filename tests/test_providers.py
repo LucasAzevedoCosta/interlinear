@@ -17,9 +17,9 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.ai import base  # noqa: E402
-from app.ai.base import Message, ProviderConfig, ProviderError, extract_error_message  # noqa: E402
-from app.ai.providers import build_provider  # noqa: E402
+from interlinear.ai import base  # noqa: E402
+from interlinear.ai.base import Message, ProviderConfig, ProviderError, extract_error_message  # noqa: E402
+from interlinear.ai.providers import build_provider  # noqa: E402
 
 MESSAGES = [
     Message(role="system", content="Você traduz."),

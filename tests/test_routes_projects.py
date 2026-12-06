@@ -16,16 +16,16 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.core.blocks import Block  # noqa: E402
-from app.deps import reset_caches  # noqa: E402
-from app.core import importer  # noqa: E402
+from interlinear.core.blocks import Block  # noqa: E402
+from interlinear.deps import reset_caches  # noqa: E402
+from interlinear.core import importer  # noqa: E402
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("INTERLINEAR_DATA_DIR", str(tmp_path))
     reset_caches()
-    from app.main import app
+    from interlinear.main import app
 
     with TestClient(app, base_url="http://127.0.0.1") as test_client:
         yield test_client
@@ -53,8 +53,8 @@ def test_importa_pdf_e_exporta_epub(client, pdf_bytes):
 
 
 def test_imagens_so_sao_lidas_na_exportacao(client, monkeypatch):
-    from app.core.blocks import Chapter, Document
-    from app.deps import get_store
+    from interlinear.core.blocks import Chapter, Document
+    from interlinear.deps import get_store
 
     store = get_store()
     document = Document(

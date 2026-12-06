@@ -59,7 +59,7 @@ original.
 
 O Interlinear, e não o modelo. Assim um erro de divisão nunca desalinha nada:
 no pior caso, um par fica com duas frases ou com meia frase. As regras
-(`backend/app/core/sentences.py`):
+(`backend/interlinear/core/sentences.py`):
 
 - corta depois de `.` `!` `?` `…`, inclusive com aspas ou parênteses que
   fecham logo depois, quando vem espaço e algo que abre frase (maiúscula,

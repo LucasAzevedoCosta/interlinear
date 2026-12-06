@@ -11,14 +11,14 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.ai.base import Completion, Provider, ProviderConfig, ProviderError, Usage  # noqa: E402
-from app.ai.translator import (  # noqa: E402
+from interlinear.ai.base import Completion, Provider, ProviderConfig, ProviderError, Usage  # noqa: E402
+from interlinear.ai.translator import (  # noqa: E402
     MAX_CONSECUTIVE_FAILURES,
     TranslationSettings,
     Translator,
     looks_like_refusal,
 )
-from app.core.blocks import Block  # noqa: E402
+from interlinear.core.blocks import Block  # noqa: E402
 
 REFUSAL = (
     "I can't translate this text: it appears to be a copyrighted work, and "

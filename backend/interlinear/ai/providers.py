@@ -39,10 +39,11 @@ from .base import (
     newest_first,
 )
 
-# Servidores locais, rodando no computador fora do container. Lá dentro,
-# "localhost" é o próprio container; host.docker.internal é o computador.
-OLLAMA_URL = os.environ.get("INTERLINEAR_OLLAMA_URL", "http://host.docker.internal:11434/v1")
-LMSTUDIO_URL = os.environ.get("INTERLINEAR_LMSTUDIO_URL", "http://host.docker.internal:1234/v1")
+# Servidores locais, rodando no computador. Instalado nele, é localhost. No
+# container, "localhost" é o próprio container: o Dockerfile define as
+# variáveis com host.docker.internal, que é o computador.
+OLLAMA_URL = os.environ.get("INTERLINEAR_OLLAMA_URL", "http://localhost:11434/v1")
+LMSTUDIO_URL = os.environ.get("INTERLINEAR_LMSTUDIO_URL", "http://localhost:1234/v1")
 
 # Modelos que não geram texto de conversa e só poluem o seletor: embeddings,
 # áudio, imagem, moderação e os antigos de completar texto.

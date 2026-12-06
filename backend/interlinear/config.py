@@ -14,6 +14,7 @@ from __future__ import annotations
 import json
 import os
 import stat
+import sys
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Any
@@ -27,8 +28,29 @@ _ENV_KEYS = {
 
 
 def data_root() -> Path:
-    """Pasta de dados: o volume /data do container, ou INTERLINEAR_DATA_DIR."""
-    return Path(os.environ.get("INTERLINEAR_DATA_DIR", "/data")).expanduser()
+    """Pasta de dados: INTERLINEAR_DATA_DIR, ou a pasta de dados do sistema.
+
+    No container a variável vem do Dockerfile (/data, um volume). Instalado no
+    computador, os projetos e o settings.json ficam onde cada sistema guarda
+    dados de aplicativo.
+    """
+    configured = os.environ.get("INTERLINEAR_DATA_DIR")
+    if configured:
+        return Path(configured).expanduser()
+    return default_data_dir()
+
+
+def default_data_dir(platform: str | None = None) -> Path:
+    """A pasta de dados de aplicativo de cada sistema, para o Interlinear."""
+    platform = platform or sys.platform
+    home = Path.home()
+    if platform == "win32":
+        base = os.environ.get("LOCALAPPDATA") or str(home / "AppData" / "Local")
+        return Path(base) / "Interlinear"
+    if platform == "darwin":
+        return home / "Library" / "Application Support" / "Interlinear"
+    base = os.environ.get("XDG_DATA_HOME") or str(home / ".local" / "share")
+    return Path(base).expanduser() / "interlinear"
 
 
 @dataclass

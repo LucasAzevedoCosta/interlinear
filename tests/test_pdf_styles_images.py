@@ -17,10 +17,10 @@ from reportlab.lib.pagesizes import A5  # noqa: E402
 from reportlab.lib.utils import ImageReader  # noqa: E402
 from reportlab.pdfgen import canvas  # noqa: E402
 
-from app.core.blocks import Document  # noqa: E402
-from app.core.epub_write import write_epub  # noqa: E402
-from app.core.pdf_extract import _font_flags, _render_styled, extract_blocks  # noqa: E402
-from app.core.structure import split_into_chapters  # noqa: E402
+from interlinear.core.blocks import Document  # noqa: E402
+from interlinear.core.epub_write import write_epub  # noqa: E402
+from interlinear.core.pdf_extract import _font_flags, _render_styled, extract_blocks  # noqa: E402
+from interlinear.core.structure import split_into_chapters  # noqa: E402
 
 FILLER = (
     "O relojoeiro abriu a caixa devagar e espalhou as peças sobre a bancada, "

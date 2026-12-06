@@ -12,14 +12,14 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.deps import reset_caches  # noqa: E402
+from interlinear.deps import reset_caches  # noqa: E402
 
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("INTERLINEAR_DATA_DIR", str(tmp_path))
     reset_caches()
-    from app.main import app
+    from interlinear.main import app
 
     with TestClient(app, base_url="http://127.0.0.1") as test_client:
         yield test_client

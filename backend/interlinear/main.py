@@ -1,8 +1,9 @@
 """Ponto de entrada da aplicação.
 
 O servidor serve a API e os arquivos da interface no mesmo endereço, o que
-evita CORS. Roda só dentro do container (Dockerfile); quem limita o acesso à
-máquina local é o compose, que publica a porta em 127.0.0.1.
+evita CORS. Roda no container (Dockerfile), onde quem limita o acesso à
+máquina local é o compose, que publica a porta em 127.0.0.1; ou instalado no
+computador, pelo comando `interlinear` (cli.py), que só escuta em 127.0.0.1.
 """
 
 from __future__ import annotations
@@ -27,7 +28,21 @@ logging.basicConfig(
 )
 log = logging.getLogger("interlinear")
 
-FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend"
+
+def find_frontend() -> Path:
+    """A pasta da interface: dentro do pacote instalado, ou na raiz do código.
+
+    O pacote (pyproject.toml) leva frontend/ para dentro de interlinear/; no
+    código-fonte e no container ela fica ao lado de backend/.
+    """
+    here = Path(__file__).resolve().parent
+    packaged = here / "frontend"
+    if packaged.is_dir():
+        return packaged
+    return here.parents[1] / "frontend"
+
+
+FRONTEND_DIR = find_frontend()
 
 
 @asynccontextmanager

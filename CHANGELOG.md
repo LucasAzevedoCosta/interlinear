@@ -9,6 +9,22 @@ A seção de cada versão vira o texto do GitHub Release (veja
 
 ## [Unreleased]
 
+### Adicionado
+
+- O Interlinear pode ser instalado como pacote Python, fora do Docker: o
+  comando `interlinear` sobe o app em `127.0.0.1` (na porta 8000 ou na
+  próxima livre) e abre o navegador. Os dados ficam na pasta de dados de
+  aplicativo de cada sistema. O Docker continua funcionando como antes.
+
+### Alterado
+
+- O pacote do backend passou de `app` para `interlinear`
+  (`backend/interlinear/`). Quem usa o conversor como biblioteca troca
+  `from app.core...` por `from interlinear.core...`.
+- Fora do container, os endereços padrão do Ollama e do LM Studio são
+  `localhost`. No container continuam em `host.docker.internal`, agora
+  definidos no `Dockerfile`.
+
 ## [0.1.0] - 2026-12-06
 
 Primeira versão pública.

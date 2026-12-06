@@ -1240,7 +1240,7 @@ function renderStructureTools(block, next, wrapper) {
 /* ------------------------------------------------------------- suspeitos */
 
 // Trechos que a conversão provavelmente errou: parágrafo partido, cabeçalho
-// que escapou, título longo demais (backend/app/core/review.py). Só na etapa
+// que escapou, título longo demais (backend/interlinear/core/review.py). Só na etapa
 // de conversão. O servidor recalcula depois de cada gravação, então corrigir
 // um trecho o tira da lista.
 
@@ -1342,7 +1342,7 @@ function goToBlock(blockId) {
 /* -------------------------------------------------------- revisão por IA */
 
 // O modelo confere os trechos duvidosos e sugere o que fazer; nada muda no
-// livro sem o usuário aceitar (backend/app/routes/review.py). Aceitar é uma
+// livro sem o usuário aceitar (backend/interlinear/routes/review.py). Aceitar é uma
 // edição comum, conferida de novo contra o livro de agora.
 
 const OP_LABELS = {

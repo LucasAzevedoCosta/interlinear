@@ -15,14 +15,14 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.ai.base import Completion, Provider, ProviderConfig, Usage  # noqa: E402
-from app.ai.translator import Aligned, TranslationSettings, Translator  # noqa: E402
-from app.config import ProviderProfile  # noqa: E402
-from app.core import editing  # noqa: E402
-from app.core.blocks import Block, Chapter, Document  # noqa: E402
-from app.core.sentences import is_aligned  # noqa: E402
-from app.deps import get_store, reset_caches  # noqa: E402
-from app.routes import ai as ai_routes  # noqa: E402
+from interlinear.ai.base import Completion, Provider, ProviderConfig, Usage  # noqa: E402
+from interlinear.ai.translator import Aligned, TranslationSettings, Translator  # noqa: E402
+from interlinear.config import ProviderProfile  # noqa: E402
+from interlinear.core import editing  # noqa: E402
+from interlinear.core.blocks import Block, Chapter, Document  # noqa: E402
+from interlinear.core.sentences import is_aligned  # noqa: E402
+from interlinear.deps import get_store, reset_caches  # noqa: E402
+from interlinear.routes import ai as ai_routes  # noqa: E402
 
 _SEGMENT = re.compile(r"⟦(\d+)⟧\n(.*?)(?=\n\n⟦|\n\n\[Par|\Z)", re.S)
 REFUSAL = "I can't translate this copyrighted text."
@@ -233,7 +233,7 @@ def fake(monkeypatch) -> AlignedFake:
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("INTERLINEAR_DATA_DIR", str(tmp_path))
     reset_caches()
-    from app.main import app
+    from interlinear.main import app
 
     with TestClient(app, base_url="http://127.0.0.1") as test_client:
         yield test_client

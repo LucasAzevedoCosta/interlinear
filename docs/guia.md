@@ -240,7 +240,7 @@ AGPL) em [`licencas.md`](licencas.md).
 ### Arquitetura
 
 ```
-backend/app/
+backend/interlinear/
   core/            nada aqui sabe que existe uma web ou uma IA
     blocks.py      estrutura de dados comum a tudo
     importer.py    arquivo enviado → documento, com progresso e resumo
@@ -282,10 +282,10 @@ A regra que mantém isso navegável: **`core/` não importa nada de `ai/` nem de
 `routes/`**. O conversor funciona como biblioteca, sem subir servidor:
 
 ```python
-from app.core.pdf_extract import extract_blocks
-from app.core.structure import split_into_chapters
-from app.core.epub_write import write_epub
-from app.core.blocks import Document
+from interlinear.core.pdf_extract import extract_blocks
+from interlinear.core.structure import split_into_chapters
+from interlinear.core.epub_write import write_epub
+from interlinear.core.blocks import Document
 
 blocks, title = extract_blocks("livro.pdf", source_name="livro.pdf")
 doc = Document(title=title)

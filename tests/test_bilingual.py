@@ -15,9 +15,9 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.core.blocks import Block, Chapter, Document  # noqa: E402
-from app.core.epub_write import DEFAULT_CSS, chapter_to_xhtml, write_epub  # noqa: E402
-from app.deps import get_store, reset_caches  # noqa: E402
+from interlinear.core.blocks import Block, Chapter, Document  # noqa: E402
+from interlinear.core.epub_write import DEFAULT_CSS, chapter_to_xhtml, write_epub  # noqa: E402
+from interlinear.deps import get_store, reset_caches  # noqa: E402
 
 SRC = ' lang="en" xml:lang="en"'
 
@@ -203,7 +203,7 @@ def test_formato_desconhecido_e_recusado(tmp_path):
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("INTERLINEAR_DATA_DIR", str(tmp_path))
     reset_caches()
-    from app.main import app
+    from interlinear.main import app
 
     with TestClient(app, base_url="http://127.0.0.1") as test_client:
         yield test_client

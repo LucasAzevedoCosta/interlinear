@@ -19,12 +19,12 @@ sys.path.insert(0, str(ROOT / "backend"))
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from app.ai import review_apply  # noqa: E402
-from app.ai.base import Completion, Message, Provider, ProviderConfig, Usage  # noqa: E402
-from app.ai.providers import build_provider  # noqa: E402
-from app.ai.review_validation import validate  # noqa: E402
-from app.ai.reviewer import Proposal  # noqa: E402
-from app.ai.visual_reviewer import (  # noqa: E402
+from interlinear.ai import review_apply  # noqa: E402
+from interlinear.ai.base import Completion, Message, Provider, ProviderConfig, Usage  # noqa: E402
+from interlinear.ai.providers import build_provider  # noqa: E402
+from interlinear.ai.review_validation import validate  # noqa: E402
+from interlinear.ai.reviewer import Proposal  # noqa: E402
+from interlinear.ai.visual_reviewer import (  # noqa: E402
     PageCase,
     VisualReviewer,
     choose_pages,
@@ -32,11 +32,11 @@ from app.ai.visual_reviewer import (  # noqa: E402
     page_blocks,
     parse_page,
 )
-from app.core.blocks import Block, Chapter, Document  # noqa: E402
-from app.core.importer import ImportOptions, import_file  # noqa: E402
-from app.core.page_image import render_page  # noqa: E402
-from app.core.review import Suspect  # noqa: E402
-from app.deps import get_store, reset_caches  # noqa: E402
+from interlinear.core.blocks import Block, Chapter, Document  # noqa: E402
+from interlinear.core.importer import ImportOptions, import_file  # noqa: E402
+from interlinear.core.page_image import render_page  # noqa: E402
+from interlinear.core.review import Suspect  # noqa: E402
+from interlinear.deps import get_store, reset_caches  # noqa: E402
 
 PNG = b"\x89PNG\r\n\x1a\nfalso"
 B64 = base64.b64encode(PNG).decode()
@@ -358,7 +358,7 @@ def test_revisao_de_uma_origem_nao_apaga_pendentes_da_outra():
 def client(tmp_path, monkeypatch):
     monkeypatch.setenv("INTERLINEAR_DATA_DIR", str(tmp_path))
     reset_caches()
-    from app.main import app
+    from interlinear.main import app
 
     with TestClient(app, base_url="http://127.0.0.1") as test_client:
         yield test_client
@@ -367,7 +367,7 @@ def client(tmp_path, monkeypatch):
 
 @pytest.fixture
 def fake(monkeypatch):
-    from app.routes import review as review_routes
+    from interlinear.routes import review as review_routes
 
     holder = SimpleNamespace(provider=Scripted("[]"))
     profile = SimpleNamespace(label="Falso", model="visao-1")

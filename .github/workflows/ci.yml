@@ -1,7 +1,8 @@
 name: CI
 
-# O Interlinear só roda em container, e a CI também: tudo acontece dentro da
-# imagem `dev` do Dockerfile, a mesma do `docker compose run --rm dev`.
+# Tudo acontece em container: os testes dentro da imagem `dev` do Dockerfile,
+# a mesma do `docker compose run --rm dev`, e o teste da instalação como
+# pacote num Python limpo.
 
 on:
   push:
@@ -44,7 +45,7 @@ jobs:
         run: docker run --rm interlinear:dev pytest -q
 
       - name: Código (bandit)
-        run: docker run --rm interlinear:dev bandit -q -c pyproject.toml -r backend/app
+        run: docker run --rm interlinear:dev bandit -q -c pyproject.toml -r backend/interlinear
 
       - name: Dependências (pip-audit)
         run: docker run --rm interlinear:dev pip-audit -r requirements.txt
@@ -80,3 +81,12 @@ jobs:
           done
           docker logs interlinear
           exit 1
+
+  instalacao:
+    name: Instalação como pacote
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Gera o wheel, instala num Python limpo e sobe o app
+        run: docker run --rm -v "$PWD:/src:ro" python:3.12-slim sh /src/tests/instalacao.sh

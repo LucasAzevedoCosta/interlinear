@@ -46,7 +46,9 @@ app de desenvolvimento ficam num volume separado, `interlinear-dev-data`.
 
 O frontend é JavaScript puro, sem build: edite `frontend/` e recarregue a
 página. Mudou `requirements*.txt` ou o `Dockerfile`? Reconstrua com
-`docker compose build dev`.
+`docker compose build dev`. Uma dependência nova entra nos dois lugares: no
+`requirements.txt` (a imagem) e em `dependencies` do `pyproject.toml` (o
+pacote).
 
 ### O que a CI confere
 
@@ -56,15 +58,21 @@ Os mesmos comandos, todos dentro da imagem `dev`. Rode antes de abrir o PR:
 docker compose run --rm dev ruff format --check .                 # formatação
 docker compose run --rm dev ruff check .                          # linter
 docker compose run --rm dev pytest                                # testes
-docker compose run --rm dev bandit -q -c pyproject.toml -r backend/app   # padrões inseguros
+docker compose run --rm dev bandit -q -c pyproject.toml -r backend/interlinear   # padrões inseguros
 docker compose run --rm dev pip-audit -r requirements.txt         # dependências vulneráveis
 ```
 
-A CI também constrói a imagem de produção e confere que ela sobe e responde.
+A CI também constrói a imagem de produção e confere que ela sobe e responde,
+e testa a instalação como pacote: gera o wheel, instala num Python limpo e
+sobe o app pelo comando `interlinear`. Para rodar esse teste:
+
+```bash
+docker run --rm -v "$PWD:/src:ro" python:3.12-slim sh /src/tests/instalacao.sh
+```
 
 ## Regras da arquitetura
 
-- **`backend/app/core/` não importa nada de `ai/` nem de `routes/`.** O
+- **`backend/interlinear/core/` não importa nada de `ai/` nem de `routes/`.** O
   conversor precisa continuar utilizável como biblioteca, sem servidor e sem
   IA. O README mostra o exemplo.
 - **O original nunca é descartado.** Toda mudança no modelo de dados mantém o

@@ -16,11 +16,11 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "backend"))
 
-from app.core.blocks import Block, Chapter, Document  # noqa: E402
-from app.core.epub_read import read_epub  # noqa: E402
-from app.core.epub_write import inline_html, write_epub  # noqa: E402
-from app.core.pdf_extract import extract_blocks  # noqa: E402
-from app.core.structure import split_into_chapters  # noqa: E402
+from interlinear.core.blocks import Block, Chapter, Document  # noqa: E402
+from interlinear.core.epub_read import read_epub  # noqa: E402
+from interlinear.core.epub_write import inline_html, write_epub  # noqa: E402
+from interlinear.core.pdf_extract import extract_blocks  # noqa: E402
+from interlinear.core.structure import split_into_chapters  # noqa: E402
 
 
 @pytest.fixture(scope="module")
@@ -184,7 +184,7 @@ def test_inline_html_escapa_e_comercial():
 
 
 def test_lista_vira_ul_valido():
-    from app.core.epub_write import chapter_to_xhtml
+    from interlinear.core.epub_write import chapter_to_xhtml
     from lxml import etree
 
     capitulo = Chapter(
@@ -206,7 +206,7 @@ def test_lista_vira_ul_valido():
 
 
 def test_lotes_respeitam_orcamento():
-    from app.ai.translator import build_batches
+    from interlinear.ai.translator import build_batches
 
     blocos = [Block(kind="paragraph", text="x" * 400) for _ in range(10)]
     lotes = build_batches(blocos, max_chars=1000)
@@ -215,14 +215,14 @@ def test_lotes_respeitam_orcamento():
 
 
 def test_parser_de_segmentos_aceita_resposta_correta():
-    from app.ai.translator import _parse_segments
+    from interlinear.ai.translator import _parse_segments
 
     resposta = "⟦1⟧\nPrimeiro\n\n⟦2⟧\nSegundo"
     assert _parse_segments(resposta, 2) == ["Primeiro", "Segundo"]
 
 
 def test_parser_de_segmentos_recusa_contagem_errada():
-    from app.ai.translator import _parse_segments
+    from interlinear.ai.translator import _parse_segments
 
     assert _parse_segments("⟦1⟧\nSó um", 2) is None
     assert _parse_segments("⟦2⟧\nA\n\n⟦1⟧\nB", 2) is None  # fora de ordem

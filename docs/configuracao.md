@@ -21,8 +21,9 @@ docker compose up -d     # recria o container com os valores novos
 | `INTERLINEAR_ANTHROPIC_KEY` | Idem, Anthropic                                   |
 | `INTERLINEAR_GOOGLE_KEY`    | Idem, Google                                      |
 | `INTERLINEAR_COMPAT_KEY`    | Idem, endpoint compatível (OpenRouter etc.)       |
-| `INTERLINEAR_OLLAMA_URL`    | Endereço padrão do Ollama                         |
-| `INTERLINEAR_LMSTUDIO_URL`  | Endereço padrão do LM Studio                      |
+| `INTERLINEAR_OLLAMA_URL`    | Endereço padrão do Ollama (no container, `host.docker.internal:11434`) |
+| `INTERLINEAR_LMSTUDIO_URL`  | Endereço padrão do LM Studio (no container, `host.docker.internal:1234`) |
+| `INTERLINEAR_DATA_DIR`      | Pasta dos projetos e preferências (no container, `/data`) |
 | `INTERLINEAR_LOG_LEVEL`     | `DEBUG` para ver o que o extrator decidiu         |
 | `INTERLINEAR_OCR_LANGS`     | Idiomas do OCR (padrão `por+eng`; só os instalados na imagem valem) |
 

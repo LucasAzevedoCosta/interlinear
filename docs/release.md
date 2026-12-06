@@ -11,7 +11,7 @@ Uma versão nasce de uma tag `vX.Y.Z`. Empurrar a tag dispara o workflow
    `latest`.
 2. Troque a versão nos dois lugares em que ela aparece:
    - `pyproject.toml` (`version = "X.Y.Z"`)
-   - `backend/app/main.py` (`version="X.Y.Z"`)
+   - `backend/interlinear/main.py` (`version="X.Y.Z"`)
 3. No `CHANGELOG.md`, renomeie `## [Unreleased]` para `## [X.Y.Z] - AAAA-MM-DD`,
    abra um `## [Unreleased]` vazio em cima e atualize os links do rodapé.
 4. Commit, tag e push:

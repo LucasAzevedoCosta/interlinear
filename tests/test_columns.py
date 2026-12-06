@@ -16,7 +16,7 @@ from reportlab.lib.pagesizes import A4, A5  # noqa: E402
 from reportlab.lib.utils import ImageReader  # noqa: E402
 from reportlab.pdfgen import canvas  # noqa: E402
 
-from app.core.pdf_extract import extract_blocks  # noqa: E402
+from interlinear.core.pdf_extract import extract_blocks  # noqa: E402
 
 WIDTH, HEIGHT = A4
 LEFT, RIGHT = 50, 310  # x de cada coluna
