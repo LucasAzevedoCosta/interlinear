@@ -65,7 +65,9 @@ Cada chamada roda isolada:
 - sem as suas configurações, hooks, servidores MCP e skills;
 - numa pasta temporária vazia, sem `CLAUDE.md`;
 - sem `ANTHROPIC_API_KEY` no ambiente, para a CLI não cair na cobrança por
-  token.
+  token;
+- com o login do Interlinear (`CLAUDE_CONFIG_DIR`), nunca o do Claude Code
+  que você usa no terminal (veja "Instalado no computador", abaixo).
 
 Antes do primeiro lote de cada tradução, o Interlinear confere com
 `claude auth status` que a CLI está logada **com a conta Claude** (e não com
@@ -78,8 +80,10 @@ uma chave de API). "Testar conexão" mostra o plano.
 quando vale o login e quando foi a última leitura, com um botão **Verificar
 agora**. Ela fica sempre à vista, independente do provedor selecionado.
 
-O login é feito pelo próprio container, pela aba Exec do Docker Desktop
-(abaixo). A seção mostra os passos e avisa sozinha quando a conta entrar.
+No Docker, o login é feito pelo próprio container, pela aba Exec do Docker
+Desktop (abaixo). Instalado no computador, pelo botão **Entrar com a conta
+Claude**. A seção mostra o caminho de cada caso e avisa sozinha quando a conta
+entrar.
 
 A lista de provedores repete o estado numa bolinha ao lado do modelo
 ("conectado" / "não conectado"), para dar para ver sem rolar a página.
@@ -105,11 +109,37 @@ O login fica no volume `interlinear-claude` (pasta `/claude`, via
 login junto com os dados. O Claude Code não se atualiza sozinho dentro do
 container: reconstruir a imagem traz a versão nova.
 
+### Instalado no computador, sem Docker
+
+Com o Interlinear instalado como pacote (comando `interlinear`), o Claude Code
+é o que estiver instalado na máquina, e o login é **separado** do seu:
+
+- o Interlinear roda o `claude` sempre com `CLAUDE_CONFIG_DIR` numa pasta
+  dele, dentro da pasta de dados (no macOS,
+  `~/Library/Application Support/Interlinear/claude`). Um `CLAUDE_CONFIG_DIR`
+  ou um `CLAUDE_CODE_OAUTH_TOKEN` que você tenha no ambiente não valem para
+  ele;
+- no macOS, o Claude Code guarda a credencial no Keychain com uma entrada por
+  pasta: sair da conta pelo Interlinear não desloga o `claude` que você usa
+  no terminal. Ainda não foi conferido no Windows e no Linux.
+
+Para entrar, **Configurações → Claude pela assinatura → Entrar com a conta
+Claude**. O botão abre uma janela de terminal desta máquina rodando o
+`claude auth login` oficial, já com a pasta do Interlinear; o Claude Code abre
+a página da Anthropic no navegador e, depois de autorizar, a seção mostra
+"Conectado". Quem prefere fazer à mão encontra o comando completo em
+**Prefiro fazer pelo terminal**. **Sair desta conta** desloga só o
+Interlinear.
+
+Se o Claude Code não estiver instalado, a seção diz onde baixar
+(claude.com/claude-code).
+
 **Por que o login não é feito dentro da página do Interlinear?** Porque aí o
 Interlinear teria de repassar o link e o código de autorização, e a Anthropic
 proíbe que terceiros ofereçam o login do Claude.ai ou intermediem credenciais.
-O login acontece só no Claude Code, pelo fluxo da Anthropic, digitado por
-você no Exec do container; a página só lê o `claude auth status` (logado,
+O login acontece só no Claude Code, pelo fluxo da Anthropic: no Exec do
+container, ou na janela de terminal que o botão abre, que é sua, como um
+atalho na área de trabalho. A página só lê o `claude auth status` (logado,
 plano, validade), nunca o token.
 
 ### Cadastro

@@ -33,6 +33,8 @@ const state = {
   claudeTimer: null,
   // Último `claude auth status` lido, com a hora ({at, value}).
   claude: null,
+  // Entre abrir a janela de login e a conta aparecer.
+  claudeWaiting: false,
   jobId: null,
   jobTimer: null,
   // "convert" ou "translate": a etapa aberta (ver setStage).
@@ -2514,10 +2516,13 @@ function applyCatalogDefaults() {
 
 /* Claude pela assinatura. O login é do Claude Code, pelo fluxo da Anthropic:
    o Interlinear não pode intermediar o link nem o código, e nunca vê o token.
-   O usuário entra pelo container (aba Exec do Docker Desktop, ou docker exec),
-   e a página só lê o `claude auth status` até a conta aparecer. */
+   Instalado no computador, "Entrar com a conta Claude" abre uma janela de
+   terminal rodando o binário oficial, com o login na pasta do Interlinear
+   (separado do Claude Code que a pessoa usa). No container não há janela para
+   abrir, e o caminho é a aba Exec. Nos dois casos a página só lê o
+   `claude auth status` até a conta aparecer. */
 
-const CLAUDE_LOGIN = 'claude auth login';
+const CLAUDE_LOGIN_LABEL = 'Entrar com a conta Claude';
 
 // Cada `claude auth status` roda um processo. O painel e a lista de provedores
 // perguntam juntos, então o resultado vale por alguns segundos.
@@ -2555,6 +2560,7 @@ async function checkClaude() {
   if (claude.logged_in && claude.subscription) {
     // Só avisa se a página estava esperando: no primeiro desenho, não.
     if (state.claudeTimer) toast(`Claude conectado${planText(claude.plan)}.`);
+    state.claudeWaiting = false;
     stopClaudePolling();
     paintClaudeBadges();
   } else if (claude.installed) {
@@ -2631,19 +2637,34 @@ function renderClaudePanel(claude) {
             (soon ? '. Expira em breve: entre de novo do mesmo jeito para renovar.' : '.')
         );
       }
-      line(
-        'O login fica no volume interlinear-claude e sobrevive a rebuilds. ' +
-          'Só o docker compose down -v apaga.'
-      );
+      if (claude.container) {
+        line(
+          'O login fica no volume interlinear-claude e sobrevive a rebuilds. ' +
+            'Só o docker compose down -v apaga.'
+        );
+      } else {
+        line(
+          `O login fica na pasta do Interlinear (${claude.config_dir}), separado do ` +
+            'Claude Code que você usa no terminal: sair daqui não mexe nele.'
+        );
+      }
+      box.append(claudeLogoutButton());
       return;
     }
 
     box.dataset.state = 'todo';
     if (!claude.installed) {
-      status('Esta imagem do Interlinear foi construída sem o Claude Code.');
+      status(
+        claude.container
+          ? 'Esta imagem do Interlinear foi construída sem o Claude Code.'
+          : 'O Claude Code não está instalado nesta máquina.'
+      );
       line(
-        'Ponha INTERLINEAR_WITH_CLAUDE=1 no arquivo .env ao lado do compose.yaml e ' +
-          'reconstrua: docker compose up -d --build.'
+        claude.container
+          ? 'Ponha INTERLINEAR_WITH_CLAUDE=1 no arquivo .env ao lado do compose.yaml e ' +
+              'reconstrua: docker compose up -d --build.'
+          : 'Instale pelo site oficial, claude.com/claude-code, e volte aqui. Esta página ' +
+              'confere de novo quando você abrir as configurações.'
       );
       return;
     }
@@ -2653,23 +2674,62 @@ function renderClaudePanel(claude) {
       return;
     }
 
-    // Logado, mas por chave de API: dá para entrar, só precisa sair antes, e o
-    // comando dos passos já faz isso.
+    // Logado, mas por chave de API: dá para entrar, só precisa sair antes, e
+    // quem faz isso é o script da janela (ou o comando dos passos).
     const apiKey = Boolean(claude.logged_in);
-    status(
-      apiKey
-        ? 'O Claude Code está usando uma chave de API, não a assinatura.'
-        : 'Não conectado: falta entrar com a sua conta Claude.'
-    );
-    line(
-      apiKey
-        ? 'Para usar a chave, cadastre o provedor Anthropic. Para usar a assinatura, ' +
-            'entre com a conta Claude.'
-        : 'É uma vez só, e vale para todos os livros. O login é feito pelo container:',
-      apiKey ? 'field__hint' : 'connect__notice'
-    );
+
+    if (state.claudeWaiting) {
+      box.dataset.state = 'busy';
+      status('Esperando você entrar…');
+      line(
+        'Autorize na página da Anthropic que o Claude Code abriu no navegador. Esta ' +
+          'tela avisa sozinha quando a conta entrar.'
+      );
+    } else {
+      status(
+        apiKey
+          ? 'O Claude Code está usando uma chave de API, não a assinatura.'
+          : 'Não conectado: falta entrar com a sua conta Claude.'
+      );
+      line(
+        apiKey
+          ? 'Para usar a chave, cadastre o provedor Anthropic. Para usar a assinatura, ' +
+              'entre com a conta Claude.'
+          : 'É uma vez só, e vale para todos os livros.'
+      );
+    }
+
+    // Fora do container dá para abrir a janela daqui; dentro, não existe
+    // janela para abrir, e o login é feito pelo container.
+    if (claude.can_open_terminal) {
+      if (!state.claudeWaiting) {
+        box.append(claudeLoginButton());
+        line(
+          'Abre uma janela de terminal nesta máquina e a página da Anthropic no ' +
+            'navegador. O código de autorização fica entre o Claude Code e a Anthropic: ' +
+            'o Interlinear não vê o seu login.'
+        );
+      }
+      const details = document.createElement('details');
+      details.className = 'connect__fallback';
+      const summary = document.createElement('summary');
+      summary.textContent = 'Prefiro fazer pelo terminal';
+      details.append(summary, claudeSteps(claude));
+      box.append(details);
+      return;
+    }
+
+    if (claude.container) {
+      line(
+        'O Interlinear está rodando dentro do Docker, e de lá não dá para abrir uma ' +
+          'janela na sua área de trabalho. O login é feito pelo container, uma vez só:',
+        'connect__notice'
+      );
+    }
     box.append(claudeSteps(claude));
-    line(`Ou, num terminal: docker exec -it interlinear ${CLAUDE_LOGIN}`);
+    if (claude.container) {
+      line(`Ou, num terminal: docker exec -it interlinear ${claude.login_command}`);
+    }
     line('Esta página confere sozinha e avisa quando você entrar.', 'field__hint connect__waiting');
   };
 
@@ -2680,9 +2740,55 @@ function renderClaudePanel(claude) {
   line(`Lido do Claude Code às ${read.toLocaleTimeString('pt-BR')}.`, 'connect__stamp');
 }
 
-// Os passos para entrar pelo container.
+function claudeLoginButton() {
+  const button = document.createElement('button');
+  button.className = 'btn btn--primary connect__login';
+  button.textContent = CLAUDE_LOGIN_LABEL;
+  button.onclick = async () => {
+    button.disabled = true;
+    button.textContent = 'Abrindo…';
+    try {
+      const { claude } = await api('/api/claude/login', { method: 'POST' });
+      state.claudeWaiting = true;
+      state.claude = { at: Date.now(), value: claude };
+      toast('Abri uma janela de terminal. Autorize na página da Anthropic.');
+      renderClaudePanel(claude);
+      startClaudePolling();
+    } catch (error) {
+      button.disabled = false;
+      button.textContent = CLAUDE_LOGIN_LABEL;
+      toast(error.message, 'error');
+    }
+  };
+  return button;
+}
+
+// Sair só da conta do Interlinear: no container, o volume; fora, a pasta dele.
+function claudeLogoutButton() {
+  const button = document.createElement('button');
+  button.className = 'btn btn--quiet connect__login';
+  button.textContent = 'Sair desta conta';
+  button.onclick = async () => {
+    button.disabled = true;
+    try {
+      const { claude } = await api('/api/claude/logout', { method: 'POST' });
+      state.claude = { at: Date.now(), value: claude };
+      toast('Você saiu da conta Claude no Interlinear.');
+      renderClaudePanel(claude);
+      paintClaudeBadges();
+    } catch (error) {
+      button.disabled = false;
+      toast(error.message, 'error');
+    }
+  };
+  return button;
+}
+
+// O caminho manual, que continua valendo: no container é o único, e fora dele
+// fica guardado atrás de "Prefiro fazer pelo terminal". O comando vem do
+// servidor, com a pasta de login do Interlinear na sintaxe do sistema.
 function claudeSteps(claude) {
-  const command = claude.logged_in ? `claude auth logout && ${CLAUDE_LOGIN}` : CLAUDE_LOGIN;
+  const command = claude.login_command;
   const steps = document.createElement('ol');
   steps.className = 'connect__steps';
   const step = (...nodes) => {
@@ -2691,7 +2797,7 @@ function claudeSteps(claude) {
     steps.append(li);
   };
 
-  step('No Docker Desktop, abra Containers → interlinear → aba Exec.');
+  if (claude.container) step('No Docker Desktop, abra Containers → interlinear → aba Exec.');
   const code = document.createElement('code');
   code.textContent = command;
   const copy = document.createElement('button');
@@ -2705,10 +2811,10 @@ function claudeSteps(claude) {
       toast(`Copie o comando: ${command}`);
     }
   };
-  step('Rode ', code, ' ', copy);
+  step(claude.container ? 'Rode ' : 'Num terminal, rode ', code, ' ', copy);
   step(
-    'Escolha a conta Claude, autorize na página da Anthropic e cole o código que ela ' +
-      'mostrar de volta no Exec.'
+    'Escolha a conta Claude, autorize na página da Anthropic e, se ela mostrar um ' +
+      `código, cole de volta no ${claude.container ? 'Exec' : 'terminal'}.`
   );
   return steps;
 }

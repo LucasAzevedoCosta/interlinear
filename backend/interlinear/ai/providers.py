@@ -17,14 +17,19 @@ import asyncio
 import json
 import os
 import re
+import shlex
 import shutil
+import subprocess
+import sys
 import tempfile
 import time
 from datetime import datetime, timedelta
+from pathlib import Path
 from typing import Any
 
 import httpx
 
+from ..config import data_root
 from .base import (
     Completion,
     Message,
@@ -395,11 +400,72 @@ def claude_path() -> str | None:
     return shutil.which("claude")
 
 
+def in_container() -> bool:
+    """O Dockerfile marca o ambiente. Lá o login é feito pelo Docker Desktop."""
+    return os.environ.get("INTERLINEAR_IN_CONTAINER") == "1"
+
+
+def claude_config_dir() -> Path:
+    """Onde o Claude Code do Interlinear guarda o login.
+
+    No container, o volume /claude (CLAUDE_CONFIG_DIR do Dockerfile). Fora
+    dele, uma pasta dentro da pasta de dados do Interlinear, **sempre**: nem o
+    CLAUDE_CONFIG_DIR que a pessoa tenha no ambiente vale, porque com ele o
+    Interlinear usaria a conta do Claude Code dela sem ela escolher. No macOS o
+    Claude Code guarda a credencial no Keychain com uma entrada por pasta, então
+    sair aqui não desloga o `claude` de sempre
+    (docs-local/instalacao-sem-docker-teste-keychain.md).
+    """
+    if in_container():
+        return Path(os.environ.get("CLAUDE_CONFIG_DIR") or "/claude")
+    return data_root() / "claude"
+
+
+# Variáveis que fariam o Claude Code entrar por outro caminho que não o login
+# do Interlinear: chave de API (cobrada por token) ou o token de outra conta.
+_CLAUDE_FOREIGN_AUTH = ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN")
+
+
+def claude_env() -> dict[str, str]:
+    """O ambiente de todo processo do Claude Code que o Interlinear roda."""
+    folder = claude_config_dir()
+    if not in_container():
+        # Só o dono lê: a pasta guarda os dados da conta (no Linux e no
+        # Windows, também a credencial).
+        folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    env = {key: value for key, value in os.environ.items() if key not in _CLAUDE_FOREIGN_AUTH}
+    env["CLAUDE_CONFIG_DIR"] = str(folder)
+    return env
+
+
+def claude_login_command(*, relogin: bool = False, platform: str | None = None) -> str:
+    """O comando para entrar pelo terminal, com a pasta de login certa.
+
+    No container basta `claude auth login`: a variável já vem da imagem. Fora,
+    o comando leva o CLAUDE_CONFIG_DIR do Interlinear, na sintaxe do terminal
+    de cada sistema (PowerShell no Windows).
+    """
+    steps = ["claude auth logout", "claude auth login"] if relogin else ["claude auth login"]
+    if in_container():
+        return " && ".join(steps)
+    folder = str(claude_config_dir())
+    if (platform or sys.platform) == "win32":
+        quoted = "'" + folder.replace("'", "''") + "'"
+        return f"$env:CLAUDE_CONFIG_DIR = {quoted}; " + "; ".join(steps)
+    prefix = f"CLAUDE_CONFIG_DIR={shlex.quote(folder)}"
+    return " && ".join(f"{prefix} {step}" for step in steps)
+
+
 def claude_login_hint() -> str:
+    if in_container():
+        return (
+            "No Docker Desktop, abra o container interlinear, aba Exec, e rode "
+            "`claude auth login` (ou, no terminal, `docker exec -it interlinear "
+            "claude auth login`)."
+        )
     return (
-        "No Docker Desktop, abra o container interlinear, aba Exec, e rode "
-        "`claude auth login` (ou, no terminal, `docker exec -it interlinear "
-        "claude auth login`)."
+        "Em Configurações, no painel do Claude pela assinatura, clique em "
+        '"Entrar com a conta Claude".'
     )
 
 
@@ -409,7 +475,10 @@ def claude_executable() -> str:
     if path is None:
         raise ProviderError(
             "Esta imagem do Interlinear foi construída sem o Claude Code. Reconstrua "
-            "com INTERLINEAR_WITH_CLAUDE=1 (veja docs/provedores.md).",
+            "com INTERLINEAR_WITH_CLAUDE=1 (veja docs/provedores.md)."
+            if in_container()
+            else "O Claude Code não está instalado nesta máquina. Instale pelo site "
+            "oficial (claude.com/claude-code) e entre com a sua conta pelo Interlinear.",
             fatal=True,
         )
     return path
@@ -428,7 +497,8 @@ class ClaudeCliProvider(Provider):
     Cada chamada roda isolada: sem ferramentas, sem as configurações, hooks,
     servidores MCP e skills do usuário, numa pasta vazia, e com o nosso prompt
     no lugar do prompt do Claude Code. ANTHROPIC_API_KEY sai do ambiente para
-    a CLI não cair na cobrança por token.
+    a CLI não cair na cobrança por token, e o login é sempre o do Interlinear
+    (`claude_config_dir`), nunca o do Claude Code que a pessoa usa no dia a dia.
     """
 
     def __init__(self, config: ProviderConfig) -> None:
@@ -444,11 +514,7 @@ class ClaudeCliProvider(Provider):
 
     @staticmethod
     def _env() -> dict[str, str]:
-        return {
-            key: value
-            for key, value in os.environ.items()
-            if key not in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
-        }
+        return claude_env()
 
     async def _run(
         self, args: list[str], stdin: str = "", timeout: float = 30.0
@@ -474,6 +540,12 @@ class ClaudeCliProvider(Provider):
                     f"O Claude Code não respondeu em {timeout:.0f}s", retryable=True
                 ) from None
         return process.returncode or 0, out.decode(errors="replace"), err.decode(errors="replace")
+
+    async def logout(self) -> None:
+        """`claude auth logout` na pasta do Interlinear: só este login sai."""
+        code, out, err = await self._run(["auth", "logout"])
+        if code != 0:
+            raise ProviderError(f"Claude Code: {(err or out).strip()[:300]}", fatal=True)
 
     async def auth_status(self) -> dict[str, Any]:
         """O `claude auth status`: logado ou não, forma de login, plano. Sem token."""
@@ -677,6 +749,170 @@ def _reset_time(message: str, now: float | None = None) -> float | None:
     return None
 
 
+# --------------------------------------------------------------------------
+# Entrar: abrir o Claude Code numa janela de terminal do usuário
+# --------------------------------------------------------------------------
+
+# Emuladores de terminal conhecidos, com o jeito de cada um receber o comando.
+_LINUX_TERMINALS: list[tuple[str, list[str]]] = [
+    ("x-terminal-emulator", ["-e"]),
+    ("gnome-terminal", ["--"]),
+    ("konsole", ["-e"]),
+    ("xfce4-terminal", ["-e"]),
+    ("kitty", []),
+    ("alacritty", ["-e"]),
+    ("xterm", ["-e"]),
+]
+
+# Dois cliques no botão não devem encher a tela de janelas.
+_LOGIN_COOLDOWN = 3.0
+_login_opened_at = 0.0
+
+
+def terminal_launcher() -> list[str] | None:
+    """Começo do comando que abre uma janela de terminal, ou None se não houver.
+
+    Dentro do container não existe janela para abrir: ele não alcança a área de
+    trabalho de quem está usando. Lá o caminho continua sendo o Exec.
+    """
+    if in_container():
+        return None
+    if sys.platform == "darwin":
+        return ["open", "-a", "Terminal"]
+    if sys.platform == "win32":
+        # O primeiro argumento do `start` é o título da janela.
+        return ["cmd", "/c", "start", "Entrar no Claude"]
+    for name, prefix in _LINUX_TERMINALS:
+        if path := shutil.which(name):
+            return [path, *prefix]
+    return None
+
+
+def _write_login_script(claude: str, *, relogin: bool) -> Path:
+    """Grava o script que a janela de terminal vai rodar.
+
+    É um script, e não o comando direto, por três motivos: o caminho do Claude
+    Code pode ter espaço, o `open` do macOS não repassa argumentos, e a janela
+    precisa ficar aberta depois do login para a pessoa ler o resultado.
+
+    Nada aqui vem do navegador: os dados variáveis são o caminho do próprio
+    Claude Code, achado no PATH, e a pasta de login do Interlinear.
+    """
+    folder = data_root()
+    folder.mkdir(parents=True, exist_ok=True)
+    config = str(claude_config_dir())
+
+    if sys.platform == "win32":
+        # chcp 65001: a pasta de dados pode ter acento (nome do usuário), e o
+        # console do Windows lê o .bat na página de código dele. O texto fixo
+        # fica sem acento pelo mesmo motivo.
+        script = folder / "entrar-no-claude.bat"
+        script.write_text(
+            "@echo off\r\n"
+            "chcp 65001 >nul\r\n"
+            "rem Gerado pelo Interlinear para abrir o login do Claude Code.\r\n"
+            "rem Quem pede e recebe o codigo e o Claude Code, pelo fluxo da\r\n"
+            "rem Anthropic: o Interlinear nao ve nada disso.\r\n"
+            f'set "CLAUDE_CONFIG_DIR={config}"\r\n'
+            + (f'"{claude}" auth logout\r\n' if relogin else "")
+            + f'"{claude}" auth login\r\n'
+            "echo.\r\n"
+            "pause\r\n",
+            encoding="utf-8",
+        )
+    else:
+        script = folder / "entrar-no-claude.command"
+        quoted = shlex.quote(claude)
+        script.write_text(
+            "#!/bin/sh\n"
+            "# Gerado pelo Interlinear para abrir o login do Claude Code.\n"
+            "# Quem pede e recebe o código é o Claude Code, pelo fluxo da\n"
+            "# Anthropic: o Interlinear não vê nada disso. O login fica na pasta\n"
+            "# do Interlinear, separado do Claude Code que você usa no terminal.\n"
+            f"CLAUDE_CONFIG_DIR={shlex.quote(config)}\n"
+            "export CLAUDE_CONFIG_DIR\n"
+            "unset ANTHROPIC_API_KEY ANTHROPIC_AUTH_TOKEN CLAUDE_CODE_OAUTH_TOKEN\n"
+            + (f"{quoted} auth logout\n" if relogin else "")
+            + f"{quoted} auth login\n"
+            'printf "\\n--- Pronto. Pode fechar esta janela. ---\\n"\n'
+            "read -r _\n",
+            encoding="utf-8",
+        )
+
+    script.chmod(0o700)
+    return script
+
+
+async def claude_login_terminal() -> dict[str, Any]:
+    """Abre o login do Claude Code numa janela de terminal desta máquina.
+
+    O Interlinear não participa do login: ele só dá a partida no binário
+    oficial, numa janela que é do usuário, como um atalho na área de trabalho.
+    O link e o código ficam entre o Claude Code e a Anthropic, e não passam
+    por aqui. É o que separa isto de oferecer login do Claude.ai, que a
+    Anthropic proíbe a terceiros (docs/provedores.md).
+    """
+    global _login_opened_at
+
+    claude = claude_executable()
+    launcher = terminal_launcher()
+    if launcher is None:
+        raise ProviderError(
+            "O Interlinear não consegue abrir uma janela de terminal daqui. "
+            + (
+                claude_login_hint()
+                if in_container()
+                else f"Rode num terminal: {claude_login_command()}"
+            ),
+            fatal=True,
+        )
+
+    now = time.time()
+    if now - _login_opened_at < _LOGIN_COOLDOWN:
+        return {"terminal": "", "already_open": True}
+
+    # Entrar com a assinatura por cima de um login por chave de API exige sair
+    # antes. Se o status não responder, tenta só entrar.
+    relogin = False
+    try:
+        data = await ClaudeCliProvider(ProviderConfig(kind="claude_cli")).auth_status()
+        relogin = bool(data.get("loggedIn")) and data.get("authMethod") != "claude.ai"
+    except ProviderError:
+        pass
+
+    script = _write_login_script(claude, relogin=relogin)
+
+    def spawn() -> subprocess.Popen:
+        return subprocess.Popen(
+            [*launcher, str(script)],
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
+
+    process = await asyncio.to_thread(spawn)
+    # `open` e `start` saem na hora; um emulador de terminal fica vivo junto
+    # com a janela. Código diferente de zero é o lançador falhando, e aí nada
+    # abriu: o painel volta a ensinar o caminho do terminal.
+    await asyncio.sleep(0.4)
+    if process.poll() not in (None, 0):
+        raise ProviderError(
+            f"A janela de terminal não abriu ({Path(launcher[0]).name}). "
+            f"Rode num terminal: {claude_login_command(relogin=relogin)}",
+            fatal=True,
+        )
+
+    _login_opened_at = now
+    return {"terminal": Path(launcher[0]).name, "already_open": False}
+
+
+async def claude_logout() -> None:
+    """Sai da conta Claude do Interlinear. O Claude Code da pessoa não muda."""
+    claude_executable()
+    await ClaudeCliProvider(ProviderConfig(kind="claude_cli")).logout()
+
+
 async def claude_status() -> dict[str, Any]:
     """Estado do Claude Code para o painel "Conectar" das configurações.
 
@@ -686,6 +922,12 @@ async def claude_status() -> dict[str, Any]:
     installed = claude_path() is not None
     status: dict[str, Any] = {
         "installed": installed,
+        "container": in_container(),
+        # Se dá para entrar por um clique no site, ou se o caminho é o terminal.
+        "can_open_terminal": installed and terminal_launcher() is not None,
+        # Onde fica o login, para o painel dizer; e o comando para entrar à mão.
+        "config_dir": str(claude_config_dir()),
+        "login_command": claude_login_command(),
         "logged_in": False,
         "subscription": False,
         "plan": "",
@@ -700,9 +942,12 @@ async def claude_status() -> dict[str, Any]:
         status["error"] = str(exc)
         return status
     logged_in = bool(data.get("loggedIn"))
+    subscription = logged_in and data.get("authMethod") == "claude.ai"
     status.update(
+        # Logado por chave de API: para entrar com a assinatura, sair antes.
+        login_command=claude_login_command(relogin=logged_in and not subscription),
         logged_in=logged_in,
-        subscription=logged_in and data.get("authMethod") == "claude.ai",
+        subscription=subscription,
         plan=data.get("subscriptionType") or "",
         expires_at=data.get("loginExpiresAt"),
     )

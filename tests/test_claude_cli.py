@@ -2,6 +2,11 @@
 
 Um `claude` falso, posto na frente do PATH, faz o papel da CLI: grava
 os argumentos e o ambiente com que foi chamado e responde conforme FAKE_MODE.
+
+A imagem `dev` roda como container (INTERLINEAR_IN_CONTAINER=1). Os testes de
+"fora do container" (instalado no computador) desligam isso com a fixture
+`instalado`; os do container ligam com `no_container`, para não depender da
+imagem.
 """
 
 from __future__ import annotations
@@ -42,7 +47,11 @@ with open(log, "a") as out:
     out.write(json.dumps({{
         "args": sys.argv[1:], "stdin": stdin, "cwd": os.getcwd(),
         "api_key": "ANTHROPIC_API_KEY" in os.environ,
+        "oauth_token": "CLAUDE_CODE_OAUTH_TOKEN" in os.environ,
+        "config_dir": os.environ.get("CLAUDE_CONFIG_DIR"),
     }}) + "\n")
+if sys.argv[1:3] == ["auth", "logout"]:
+    print("Successfully logged out from your Anthropic account."); sys.exit(0)
 if sys.argv[1:3] == ["auth", "status"]:
     status = {{"loggedIn": mode != "logged_out", "authMethod": "apiKey" if mode == "api_key" else "claude.ai",
               "subscriptionType": "max", "loginExpiresAt": "2027-01-01T00:00:00Z"}}
@@ -76,6 +85,31 @@ def cli(tmp_path, monkeypatch):
         return [json.loads(line) for line in log.read_text().splitlines()] if log.exists() else []
 
     return calls
+
+
+@pytest.fixture
+def no_container(monkeypatch):
+    """Como na imagem: login no volume /claude."""
+    monkeypatch.setenv("INTERLINEAR_IN_CONTAINER", "1")
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", "/claude")
+
+
+@pytest.fixture
+def instalado(tmp_path, monkeypatch):
+    """Instalado no computador de alguém que também usa o Claude Code.
+
+    A pessoa tem o próprio CLAUDE_CONFIG_DIR e um token no ambiente: nenhum
+    dos dois pode chegar ao Claude Code que o Interlinear roda.
+    """
+    from interlinear.ai import providers
+
+    monkeypatch.delenv("INTERLINEAR_IN_CONTAINER", raising=False)
+    monkeypatch.setenv("INTERLINEAR_DATA_DIR", str(tmp_path / "dados"))
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude-da-pessoa"))
+    monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "token-da-pessoa")
+    # O guarda contra cliques repetidos é global ao processo.
+    monkeypatch.setattr(providers, "_login_opened_at", 0.0)
+    return tmp_path / "dados" / "claude"
 
 
 def _provider(**config) -> Provider:
@@ -164,7 +198,7 @@ def test_cli_que_nao_responde_e_interrompida(cli, monkeypatch):
     assert error.value.retryable
 
 
-def test_sem_claude_code_instalado(tmp_path, monkeypatch):
+def test_sem_claude_code_instalado(tmp_path, monkeypatch, no_container):
     monkeypatch.setenv("PATH", str(tmp_path / "sem-claude"))
     with pytest.raises(ProviderError, match="construída sem o Claude Code") as error:
         _complete(_provider())
@@ -237,10 +271,18 @@ def _status(api) -> dict:
     return api.get("/api/claude/status").json()["claude"]
 
 
-def test_status_logado_mostra_plano_e_validade(cli, api):
+def test_status_logado_mostra_plano_e_validade(cli, api, no_container, monkeypatch):
+    from interlinear.ai import providers
+
+    monkeypatch.setattr(providers, "terminal_launcher", lambda: None)
     status = _status(api)
     assert status == {
         "installed": True,
+        "container": True,
+        # No container não há janela para abrir: o caminho é a aba Exec.
+        "can_open_terminal": False,
+        "config_dir": "/claude",
+        "login_command": "claude auth login",
         "logged_in": True,
         "subscription": True,
         "plan": "max",
@@ -267,7 +309,7 @@ def test_status_sem_claude_code(api, tmp_path, monkeypatch):
     assert (status["installed"], status["logged_in"]) == (False, False)
 
 
-def test_deslogado_ensina_o_caminho_do_docker_desktop(cli, monkeypatch):
+def test_deslogado_ensina_o_caminho_do_docker_desktop(cli, monkeypatch, no_container):
     monkeypatch.setenv("FAKE_MODE", "logged_out")
     with pytest.raises(ProviderError, match="aba Exec"):
         _complete(_provider())
@@ -304,3 +346,213 @@ def test_perfil_da_assinatura_nao_guarda_chave(api):
 
     assert created["has_key"] is False
     assert not created["key_hint"]
+
+
+# --------------------------------------------------------------------------
+# Instalado no computador: o login do Interlinear, separado do da pessoa
+# --------------------------------------------------------------------------
+
+
+def test_no_container_o_login_e_o_do_volume(cli, no_container):
+    _complete(_provider())
+
+    assert {c["config_dir"] for c in cli()} == {"/claude"}
+
+
+def test_instalado_usa_a_pasta_do_interlinear_e_nao_a_da_pessoa(cli, instalado):
+    _complete(_provider())
+
+    calls = cli()
+    assert {c["config_dir"] for c in calls} == {str(instalado)}
+    # Nem o token da pessoa nem a chave de API chegam ao Claude Code.
+    assert not any(c["oauth_token"] or c["api_key"] for c in calls)
+    assert instalado.is_dir()
+    if sys.platform != "win32":
+        assert instalado.stat().st_mode & 0o777 == 0o700
+
+
+def test_instalado_deslogado_manda_para_o_botao(cli, instalado, monkeypatch):
+    monkeypatch.setenv("FAKE_MODE", "logged_out")
+    with pytest.raises(ProviderError, match="Entrar com a conta Claude"):
+        _complete(_provider())
+
+
+def test_instalado_sem_claude_code_ensina_a_instalar(tmp_path, monkeypatch, instalado):
+    monkeypatch.setenv("PATH", str(tmp_path / "sem-claude"))
+    with pytest.raises(ProviderError, match="não está instalado nesta máquina"):
+        _complete(_provider())
+
+
+def test_comando_manual_leva_a_pasta_do_interlinear(instalado):
+    from interlinear.ai.providers import claude_login_command
+
+    folder = str(instalado)
+    assert claude_login_command(platform="darwin") == (
+        f"CLAUDE_CONFIG_DIR={folder} claude auth login"
+        if " " not in folder
+        else f"CLAUDE_CONFIG_DIR='{folder}' claude auth login"
+    )
+    relogin = claude_login_command(relogin=True, platform="linux")
+    assert relogin.count("CLAUDE_CONFIG_DIR=") == 2
+    assert relogin.index("auth logout") < relogin.index("auth login")
+    assert claude_login_command(platform="win32") == (
+        f"$env:CLAUDE_CONFIG_DIR = '{folder}'; claude auth login"
+    )
+
+
+def test_comando_manual_com_espaco_e_aspas_na_pasta(instalado, monkeypatch, tmp_path):
+    from interlinear.ai.providers import claude_login_command
+
+    monkeypatch.setenv("INTERLINEAR_DATA_DIR", str(tmp_path / "Application Support" / "d'Ávila"))
+    unix = claude_login_command(platform="darwin")
+    windows = claude_login_command(platform="win32")
+
+    import shlex
+
+    assert shlex.split(unix)[0] == (
+        f"CLAUDE_CONFIG_DIR={tmp_path}/Application Support/d'Ávila/claude"
+    )
+    assert "d''Ávila" in windows
+
+
+# --------------------------------------------------------------------------
+# Entrar: a janela de terminal que o botão do site abre
+# --------------------------------------------------------------------------
+
+# Faz o papel do Terminal.app (ou do gnome-terminal): só anota o que recebeu.
+FAKE_TERMINAL = r"""#!{python}
+import os, sys
+with open(os.environ["FAKE_TERMINAL_LOG"], "a") as out:
+    out.write("\t".join(sys.argv[1:]) + "\n")
+"""
+
+
+@pytest.fixture
+def terminal(tmp_path, monkeypatch, instalado):
+    """Um terminal falso no lugar do do sistema, instalado no computador."""
+    from interlinear.ai import providers
+
+    launcher = tmp_path / "terminal-falso"
+    launcher.write_text(FAKE_TERMINAL.format(python=sys.executable))
+    launcher.chmod(0o755)
+    log = tmp_path / "terminal.log"
+    monkeypatch.setenv("FAKE_TERMINAL_LOG", str(log))
+    monkeypatch.setattr(providers, "terminal_launcher", lambda: [str(launcher)])
+
+    def opened() -> list[str]:
+        return log.read_text().splitlines() if log.exists() else []
+
+    return opened
+
+
+def _login_script(tmp_path) -> Path:
+    name = "entrar-no-claude.bat" if sys.platform == "win32" else "entrar-no-claude.command"
+    return tmp_path / "dados" / name
+
+
+# O que segura a janela aberta depois do login, para o usuário ler o resultado.
+PAUSE = "pause" if sys.platform == "win32" else "read -r _"
+
+
+def test_botao_abre_o_login_do_claude_code_numa_janela(cli, api, terminal, instalado, tmp_path):
+    body = api.post("/api/claude/login").json()
+
+    assert body["login"]["already_open"] is False
+    # A janela foi aberta com o script, e o script chama o binário oficial.
+    script = _login_script(tmp_path)
+    assert terminal() == [str(script)]
+    content = script.read_text()
+    assert "auth login" in content and "auth logout" not in content
+    # Com a pasta de login do Interlinear, não a do Claude Code da pessoa.
+    assert str(instalado) in content
+    assert "claude-da-pessoa" not in content
+    # A janela não pode fechar sozinha: o usuário precisa ler o resultado.
+    assert PAUSE in content
+    # Abrir a janela não fala com o modelo: só o status, para saber se precisa sair antes.
+    assert [c["args"][:2] for c in cli()] == [["auth", "status"], ["auth", "status"]]
+
+
+def test_script_de_login_entra_na_pasta_do_interlinear(cli, api, terminal, instalado, tmp_path):
+    """Roda o script de verdade (sem o `read` final) e confere quem o Claude Code viu."""
+    if sys.platform == "win32":
+        pytest.skip("o script do Windows é um .bat")
+    import subprocess
+
+    api.post("/api/claude/login")
+    script = _login_script(tmp_path).read_text().replace("read -r _\n", "")
+    subprocess.run(["sh", "-c", script], check=True, capture_output=True)
+
+    login = [c for c in cli() if c["args"][:2] == ["auth", "login"]]
+    assert len(login) == 1
+    assert login[0]["config_dir"] == str(instalado)
+    assert not login[0]["oauth_token"] and not login[0]["api_key"]
+
+
+def test_status_diz_que_da_para_entrar_por_aqui(cli, api, terminal, instalado):
+    status = _status(api)
+    assert status["can_open_terminal"] is True
+    assert status["container"] is False
+    assert status["config_dir"] == str(instalado)
+    assert str(instalado) in status["login_command"]
+
+
+def test_dois_cliques_nao_abrem_duas_janelas(cli, api, terminal):
+    first = api.post("/api/claude/login").json()["login"]
+    second = api.post("/api/claude/login").json()["login"]
+
+    assert (first["already_open"], second["already_open"]) == (False, True)
+    assert len(terminal()) == 1
+
+
+def test_entrar_por_cima_de_chave_de_api_sai_antes(cli, api, terminal, tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_MODE", "api_key")
+
+    api.post("/api/claude/login")
+
+    assert "auth logout" in _login_script(tmp_path).read_text()
+    assert "auth logout" in _status(api)["login_command"]
+
+
+def test_no_container_o_botao_nao_existe_e_a_rota_manda_para_o_exec(cli, api, no_container):
+    assert _status(api)["can_open_terminal"] is False
+    response = api.post("/api/claude/login")
+    assert response.status_code == 400
+    assert "aba Exec" in response.json()["detail"]
+
+
+def test_entrar_sem_claude_code_instalado(api, terminal, tmp_path, monkeypatch):
+    monkeypatch.setenv("PATH", str(tmp_path / "sem-claude"))
+
+    response = api.post("/api/claude/login")
+
+    assert response.status_code == 400
+    assert "não está instalado nesta máquina" in response.json()["detail"]
+    assert terminal() == []
+
+
+def test_sem_terminal_para_abrir_ensina_o_comando(cli, api, instalado, monkeypatch):
+    from interlinear.ai import providers
+
+    monkeypatch.setattr(providers, "terminal_launcher", lambda: None)
+
+    response = api.post("/api/claude/login")
+
+    assert response.status_code == 400
+    detail = response.json()["detail"]
+    assert "claude auth login" in detail and str(instalado) in detail
+
+
+def test_sair_desloga_so_a_pasta_do_interlinear(cli, api, instalado):
+    body = api.post("/api/claude/logout").json()
+
+    logout = [c for c in cli() if c["args"][:2] == ["auth", "logout"]]
+    assert len(logout) == 1
+    assert logout[0]["config_dir"] == str(instalado)
+    assert "claude" in body
+
+
+def test_entrar_e_sair_exigem_a_origem_local(cli, api, instalado):
+    for route in ("/api/claude/login", "/api/claude/logout"):
+        response = api.post(route, headers={"Origin": "https://site-malicioso.example"})
+        assert response.status_code == 403
+    assert cli() == []

@@ -15,6 +15,10 @@ A seção de cada versão vira o texto do GitHub Release (veja
   comando `interlinear` sobe o app em `127.0.0.1` (na porta 8000 ou na
   próxima livre) e abre o navegador. Os dados ficam na pasta de dados de
   aplicativo de cada sistema. O Docker continua funcionando como antes.
+- Claude pela assinatura fora do Docker: o botão "Entrar com a conta Claude"
+  abre o login oficial do Claude Code numa janela de terminal, e o login fica
+  numa pasta do Interlinear, separado do Claude Code que a pessoa usa no
+  terminal. "Sair desta conta" desloga só o Interlinear.
 
 ### Alterado
 
