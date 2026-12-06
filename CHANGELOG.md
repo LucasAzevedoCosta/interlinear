@@ -9,7 +9,7 @@ A seção de cada versão vira o texto do GitHub Release (veja
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-01
+## [0.1.0] - 2026-12-06
 
 Primeira versão pública.
 
