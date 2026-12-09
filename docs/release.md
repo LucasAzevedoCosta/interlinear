@@ -34,7 +34,10 @@ Uma versão nasce de uma tag `vX.Y.Z`. Empurrar a tag dispara o workflow
      Claude Code
 4. Cria o GitHub Release com a seção da versão no CHANGELOG, as instruções de
    instalação e o digest de cada imagem.
-5. Gera o pacote (`interlinear-epub`, wheel e sdist), confere a instalação
+5. Monta o aplicativo no macOS e no Windows ([packaging/](../packaging/README.md)),
+   confere que ele abre, faz OCR com o Tesseract embutido e exporta, e anexa o
+   `.dmg` e o `.exe` ao GitHub Release.
+6. Gera o pacote (`interlinear-epub`, wheel e sdist), confere a instalação
    num Python limpo, publica no [PyPI](https://pypi.org/project/interlinear-epub/)
    e anexa os arquivos ao GitHub Release. Só roda se os passos anteriores
    passaram.

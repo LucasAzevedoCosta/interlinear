@@ -1,0 +1,127 @@
+name: Instaladores
+
+# O aplicativo para quem não usa terminal: .dmg (macOS, chip Apple) e
+# instalador .exe (Windows), com Python e Tesseract dentro. Como montar está
+# em packaging/README.md.
+#
+# Sem assinatura paga: no macOS o app leva a assinatura "ad hoc" (gratuita),
+# e na primeira abertura o sistema pede uma confirmação (o README ensina).
+#
+# Roda:
+#   - chamado pelo release.yml numa tag, e aí anexa os instaladores ao Release;
+#   - em push e pull request que mexem no empacotamento, para conferir;
+#   - à mão, pela aba Actions (os instaladores ficam nos artefatos do run).
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: "Tag cujo GitHub Release recebe os instaladores"
+        type: string
+        required: true
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "packaging/**"
+      - "backend/interlinear/desktop.py"
+      - "tests/instalacao_smoke.py"
+      - "tests/app_ponta_a_ponta.py"
+      - ".github/workflows/instaladores.yml"
+  pull_request:
+    paths:
+      - "packaging/**"
+      - "backend/interlinear/desktop.py"
+      - "tests/instalacao_smoke.py"
+      - "tests/app_ponta_a_ponta.py"
+      - ".github/workflows/instaladores.yml"
+
+permissions:
+  contents: write   # anexar ao GitHub Release
+
+jobs:
+  instalador:
+    name: Instalador ${{ matrix.nome }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            nome: macOS
+            app: dist/app/Interlinear.app/Contents/MacOS/Interlinear
+          - os: windows-latest
+            nome: Windows
+            app: dist/app/Interlinear/Interlinear.exe
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag || github.sha }}
+
+      # O Python do setup-python traz o Tk, que a janela do app usa.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Ferramentas do sistema (macOS)
+        if: runner.os == 'macOS'
+        run: brew install tesseract dylibbundler
+
+      - name: Ferramentas do sistema (Windows)
+        if: runner.os == 'Windows'
+        run: choco install tesseract innosetup -y --no-progress
+
+      - name: Pacote e ferramentas de build
+        shell: bash
+        run: |
+          python -m pip install --upgrade pip
+          # O app é montado a partir do pacote instalado (packaging/interlinear.spec).
+          python -m pip install . pyinstaller pillow reportlab
+          version="$(python -c 'from importlib.metadata import version; print(version("interlinear-epub"))')"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Ícone e Tesseract embutido
+        shell: bash
+        run: |
+          python packaging/make_icons.py
+          python packaging/bundle_tesseract.py
+
+      - name: Monta o aplicativo
+        shell: bash
+        run: pyinstaller --noconfirm --distpath dist/app --workpath build/pyinstaller packaging/interlinear.spec
+
+      # O app sozinho: sobe, serve a interface e roda o Tesseract embutido com
+      # português e inglês. Depois, o caminho completo: importar (com e sem
+      # OCR), renderizar a página original e exportar o EPUB.
+      - name: Confere o aplicativo
+        shell: bash
+        env:
+          INTERLINEAR_SMOKE_ARGS: --no-window
+          INTERLINEAR_SMOKE_REQUIRE_OCR: "1"
+        run: |
+          python -I tests/instalacao_smoke.py "${{ matrix.app }}"
+          python tests/app_ponta_a_ponta.py "${{ matrix.app }}"
+
+      - name: .dmg (macOS)
+        if: runner.os == 'macOS'
+        run: sh packaging/macos/make_dmg.sh "$VERSION"
+
+      - name: Instalador (Windows)
+        if: runner.os == 'Windows'
+        shell: bash
+        env:
+          INTERLINEAR_VERSION: ${{ env.VERSION }}
+        run: '"/c/Program Files (x86)/Inno Setup 6/ISCC.exe" packaging/windows/interlinear.iss'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Interlinear-${{ matrix.nome }}
+          path: dist/instaladores/*
+          if-no-files-found: error
+
+      - name: Anexa ao GitHub Release
+        if: inputs.tag != ''
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release upload "${{ inputs.tag }}" dist/instaladores/* --clobber

@@ -29,8 +29,9 @@ computador: o container é o mesmo da CI, e assim um teste que passa aí passa
 lá.
 
 Quem só usa o Interlinear pode instalá-lo sem Docker, como pacote
-(`uv tool install interlinear-epub`, veja o README). Esse caminho é testado
-pela CI em Linux, macOS e Windows, mas não é o ambiente de desenvolvimento.
+(`uv tool install interlinear-epub`, veja o README) ou pelo aplicativo
+(`packaging/`). Esses caminhos são testados pela CI em Linux, macOS e
+Windows, mas não são o ambiente de desenvolvimento.
 
 ```bash
 git clone https://github.com/<seu-usuario>/interlinear.git   # o seu fork

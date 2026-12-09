@@ -60,6 +60,10 @@ _WINDOWS_DEFAULTS = (
 
 
 def tesseract_path() -> str | None:
+    # O que vem dentro do app instalado (desktop.py, packaging/).
+    bundled = os.environ.get("INTERLINEAR_TESSERACT")
+    if bundled and Path(bundled).is_file():
+        return bundled
     found = shutil.which("tesseract")
     if found or sys.platform != "win32":
         return found

@@ -41,9 +41,34 @@ o que vai para o arquivo.
 
 ## Instalação
 
-Dois caminhos. Com **Docker**, vem tudo incluso: o OCR e, numa imagem à
-parte, o Claude Code. **Sem Docker**, a instalação é mais leve, mas o OCR e o
-Claude Code são instalados à parte.
+Três caminhos. O **aplicativo** é o mais simples: baixar e abrir. Com
+**Docker**, vem tudo incluso, inclusive o Claude Code numa imagem à parte.
+**Pelo terminal**, com o `uv`, a instalação é leve, mas o OCR e o Claude Code
+são instalados à parte.
+
+### Aplicativo (macOS com chip Apple e Windows)
+
+Baixe na [página da última versão](https://github.com/LucasAzevedoCosta/interlinear/releases/latest),
+em **Assets**:
+
+- **macOS:** `Interlinear-…-macOS-AppleSilicon.dmg`. Abra e arraste o
+  Interlinear para **Aplicativos**.
+- **Windows:** `Interlinear-…-Windows-Setup.exe`. Não pede senha de
+  administrador.
+
+O OCR (PDF escaneado) já vem dentro. Ao abrir, o Interlinear aparece no
+navegador e uma janelinha fica aberta: fechá-la encerra o app.
+
+**Na primeira vez**, o sistema avisa que não conhece o app, porque ele não
+tem assinatura paga:
+
+- **macOS:** "Não foi possível verificar o Interlinear". Abra **Ajustes do
+  Sistema → Privacidade e Segurança**, role até o aviso do Interlinear e
+  clique em **Abrir Mesmo Assim**. Só na primeira vez.
+- **Windows:** "O Windows protegeu o computador". Clique em **Mais
+  informações → Executar assim mesmo**.
+
+Mac com processador Intel e Linux: use o Docker ou o terminal.
 
 ### Com Docker
 
@@ -67,7 +92,7 @@ pelo navegador.
 | Parar | `docker compose down` |
 | Apagar tudo, inclusive os livros | `docker compose down -v` |
 
-### Sem Docker
+### Pelo terminal, sem Docker
 
 Precisa do [uv](https://docs.astral.sh/uv/getting-started/installation/), que
 baixa o Python sozinho se você não tiver. Num terminal:

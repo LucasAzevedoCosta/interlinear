@@ -20,6 +20,12 @@ A seção de cada versão vira o texto do GitHub Release (veja
   `interlinear`. Cada versão é publicada pelo mesmo pipeline das imagens.
 - Sem Docker, a mensagem de quando falta o Tesseract diz como instalá-lo em
   cada sistema, e no Windows ele também é procurado onde o instalador o põe.
+- Aplicativo para macOS (chip Apple) e Windows: `.dmg` e instalador `.exe`
+  em cada versão, com o OCR dentro, sem precisar de terminal nem de Docker.
+  Uma janelinha mostra que o app está aberto, com "Abrir no navegador",
+  "Pasta dos livros" e "Sair"; abrir de novo só volta ao navegador. Sem
+  assinatura paga: na primeira abertura, o sistema pede uma confirmação (o
+  README ensina).
 - Claude pela assinatura fora do Docker: o botão "Entrar com a conta Claude"
   abre o login oficial do Claude Code numa janela de terminal, e o login fica
   numa pasta do Interlinear, separado do Claude Code que a pessoa usa no

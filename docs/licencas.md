@@ -33,6 +33,29 @@ Para gerar o pacote do PyPI, o build usa o **hatchling** e o
 **hatch-fancy-pypi-readme** (os dois MIT). Rodam só na hora de gerar o pacote
 e não vão dentro dele.
 
+### O aplicativo (instaladores)
+
+O `.dmg` e o `.exe` ([packaging/](../packaging/README.md)) levam dentro, além
+das dependências acima:
+
+| O quê | Licença | Observação |
+| ----- | ------- | ---------- |
+| Python e Tcl/Tk (a janela do app) | PSF, BSD | |
+| Bootloader do **PyInstaller** | GPL-2.0 com exceção | A exceção permite distribuir o app empacotado sob qualquer licença. O PyInstaller em si só roda no build |
+| **Tesseract** | Apache-2.0 | Com as bibliotecas de que depende (Leptonica e as de imagem e compressão do Homebrew ou da UB Mannheim) |
+| Idioma português do **tessdata_fast** | Apache-2.0 | |
+
+O ícone é desenhado no build com o **Pillow** (licença MIT-CMU), que não vai
+dentro do app.
+
+A janela do app é Tk, e não um ícone na barra de menus, por causa desta
+página: as bibliotecas de ícone de bandeja para Python (pystray e parecidas)
+são LGPL ou GPL.
+
+**Pendente:** listar a licença de cada biblioteca que vai junto com o
+Tesseract (variam com a versão do Homebrew e do instalador da UB Mannheim) e
+incluir os textos das licenças dentro do app.
+
 O caminho mais comum para OCR em Python, o `ocrmypdf` (MPL-2.0), ficou de
 fora porque depende do **Ghostscript**, que é AGPL. É a mesma armadilha
 descrita abaixo, só que escondida numa dependência de sistema.

@@ -6,7 +6,8 @@ name: Release
 #
 # O pipeline confere a versão, roda os testes, publica as imagens no GitHub
 # Container Registry (amd64 e arm64), cria o GitHub Release com a seção da
-# versão no CHANGELOG.md e publica o pacote no PyPI (uv tool install
+# versão no CHANGELOG.md, anexa a ele os instaladores do macOS e do Windows
+# (instaladores.yml) e publica o pacote no PyPI (uv tool install
 # interlinear-epub). O passo a passo está em docs/release.md.
 
 on:
@@ -140,7 +141,18 @@ jobs:
             echo
             echo "## Instalação"
             echo
-            echo "Com Docker, tudo incluso. Numa pasta vazia:"
+            echo "### Aplicativo (macOS com chip Apple e Windows)"
+            echo
+            echo "Baixe abaixo, em **Assets**: \`Interlinear-$VERSION-macOS-AppleSilicon.dmg\` ou"
+            echo "\`Interlinear-$VERSION-Windows-Setup.exe\`. O OCR já vem dentro."
+            echo
+            echo "O app não tem assinatura paga, e na primeira abertura o sistema pede uma"
+            echo "confirmação: no macOS, **Ajustes do Sistema → Privacidade e Segurança → Abrir"
+            echo "Mesmo Assim**; no Windows, **Mais informações → Executar assim mesmo**."
+            echo
+            echo "### Com Docker"
+            echo
+            echo "Tudo incluso. Numa pasta vazia:"
             echo
             echo '```bash'
             echo "curl -fsSLO https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$TAG/compose.yaml"
@@ -150,7 +162,7 @@ jobs:
             echo "Abra http://127.0.0.1:8000. Para a imagem com o Claude Code, ponha"
             echo "\`INTERLINEAR_IMAGE_TAG=claude\` num arquivo \`.env\` ao lado do \`compose.yaml\`."
             echo
-            echo "Sem Docker, com o [uv](https://docs.astral.sh/uv/):"
+            echo "### Pelo terminal, com o [uv](https://docs.astral.sh/uv/)"
             echo
             echo '```bash'
             echo "uv tool install interlinear-epub==$VERSION"
@@ -175,6 +187,16 @@ jobs:
             gh release create "$TAG" --title "Interlinear $VERSION" \
               --notes-file release-notes.md --verify-tag "${flags[@]}"
           fi
+
+  instaladores:
+    name: Instaladores
+    # Depois do GitHub Release, que recebe o .dmg e o .exe.
+    needs: release
+    permissions:
+      contents: write
+    uses: ./.github/workflows/instaladores.yml
+    with:
+      tag: ${{ github.event.inputs.tag || github.ref_name }}
 
   pypi:
     name: Publica no PyPI
