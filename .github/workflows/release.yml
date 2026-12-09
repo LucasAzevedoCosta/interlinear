@@ -146,9 +146,12 @@ jobs:
             echo "Baixe abaixo, em **Assets**: \`Interlinear-$VERSION-macOS-AppleSilicon.dmg\` ou"
             echo "\`Interlinear-$VERSION-Windows-Setup.exe\`. O OCR já vem dentro."
             echo
-            echo "O app não tem assinatura paga, e na primeira abertura o sistema pede uma"
-            echo "confirmação: no macOS, **Ajustes do Sistema → Privacidade e Segurança → Abrir"
-            echo "Mesmo Assim**; no Windows, **Mais informações → Executar assim mesmo**."
+            echo "O app não tem assinatura paga, e na primeira abertura o sistema avisa que não"
+            echo 'o conhece. No macOS ("A Apple não pôde verificar se “Interlinear” está livre'
+            echo 'de malware"): clique em **OK**, abra **Ajustes do Sistema → Privacidade e'
+            echo "Segurança** e clique em **Abrir Mesmo Assim** (*System Settings → Privacy &"
+            echo "Security → Open Anyway*). No Windows: **Mais informações → Executar assim mesmo**."
+            echo "O passo a passo está no README."
             echo
             echo "### Com Docker"
             echo

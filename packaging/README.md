@@ -92,9 +92,12 @@ Outros idiomas no app: acrescente o código em `LANGS`.
 O app **não** é assinado com certificado pago (decisão de 2026-12-09):
 
 - **macOS:** o PyInstaller assina "ad hoc", que é gratuito e é o mínimo para
-  rodar num Mac com chip Apple. Na primeira abertura, o macOS diz que não
-  pode verificar o app; a pessoa abre **Ajustes do Sistema → Privacidade e
-  Segurança** e clica em **Abrir Mesmo Assim**. Uma vez só.
+  rodar num Mac com chip Apple. Na primeira abertura aparece *"A Apple não
+  pôde verificar se “Interlinear” está livre de malware…"*; a pessoa clica
+  em **OK**, abre **Ajustes do Sistema → Privacidade e Segurança** e clica em
+  **Abrir Mesmo Assim**. Uma vez só. Conferido em 2026-12-09 com o `.dmg`
+  baixado do workflow pelo navegador: depois disso, a janelinha e o navegador
+  abriram.
 - **Windows:** o SmartScreen mostra "O Windows protegeu o computador"; a
   pessoa clica em **Mais informações → Executar assim mesmo**.
 

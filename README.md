@@ -59,14 +59,26 @@ em **Assets**:
 O OCR (PDF escaneado) já vem dentro. Ao abrir, o Interlinear aparece no
 navegador e uma janelinha fica aberta: fechá-la encerra o app.
 
-**Na primeira vez**, o sistema avisa que não conhece o app, porque ele não
-tem assinatura paga:
+**Na primeira vez**, o sistema avisa que não conhece o app. É o aviso de
+qualquer app sem assinatura paga da Apple ou da Microsoft, não um problema
+encontrado no Interlinear.
 
-- **macOS:** "Não foi possível verificar o Interlinear". Abra **Ajustes do
-  Sistema → Privacidade e Segurança**, role até o aviso do Interlinear e
-  clique em **Abrir Mesmo Assim**. Só na primeira vez.
-- **Windows:** "O Windows protegeu o computador". Clique em **Mais
-  informações → Executar assim mesmo**.
+**macOS.** Aparece *"A Apple não pôde verificar se “Interlinear” está
+livre de malware…"* (em inglês: *"Apple could not verify “Interlinear” is
+free of malware…"*). Para liberar, uma vez só:
+
+1. Clique em **OK** (*Done*). Não clique em *Mover para o Lixo*.
+2. Abra **Ajustes do Sistema → Privacidade e Segurança** (*System Settings →
+   Privacy & Security*).
+3. Role até **Segurança** (*Security*), onde aparece que o Interlinear foi
+   bloqueado, e clique em **Abrir Mesmo Assim** (*Open Anyway*).
+4. Confirme com **Abrir Mesmo Assim** de novo e com a senha ou o Touch ID.
+
+O botão aparece por cerca de uma hora depois da tentativa de abrir; se não
+estiver lá, abra o app de novo e volte à tela.
+
+**Windows.** Aparece *"O Windows protegeu o computador"*. Clique em **Mais
+informações → Executar assim mesmo**.
 
 Mac com processador Intel e Linux: use o Docker ou o terminal.
 
