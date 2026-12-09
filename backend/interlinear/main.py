@@ -57,7 +57,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(
     title="Interlinear",
     description="Converte PDF em EPUB, edita e traduz com a IA de sua escolha.",
-    version="0.1.0",
+    version="0.2.0",
     lifespan=lifespan,
 )
 

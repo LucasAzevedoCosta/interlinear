@@ -2,7 +2,7 @@
 # "interlinear" já é de outro projeto no PyPI. O pacote Python e o comando
 # continuam se chamando interlinear; só a instalação usa este nome.
 name = "interlinear-epub"
-version = "0.1.0"
+version = "0.2.0"
 description = "Converte PDF em EPUB, edita com preview ao vivo e traduz com a IA de sua escolha."
 # O README vai para a página do PyPI com os links reescritos (abaixo).
 dynamic = ["readme"]

@@ -9,6 +9,11 @@ A seção de cada versão vira o texto do GitHub Release (veja
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
+O Interlinear sem Docker: aplicativo para macOS e Windows, pacote no PyPI e
+login do Claude separado do da máquina.
+
 ### Adicionado
 
 - O Interlinear pode ser instalado como pacote Python, fora do Docker: o
@@ -105,5 +110,6 @@ Primeira versão pública.
 - Chaves de API nunca devolvidas inteiras pela API; arquivo de chaves só
   legível pelo dono; container roda sem privilégios.
 
-[Unreleased]: https://github.com/LucasAzevedoCosta/interlinear/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/LucasAzevedoCosta/interlinear/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/LucasAzevedoCosta/interlinear/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/LucasAzevedoCosta/interlinear/releases/tag/v0.1.0
