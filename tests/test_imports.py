@@ -138,7 +138,7 @@ def test_opcoes_invalidas_sao_recusadas(client, form):
 
 def test_opcoes_disponiveis(client):
     data = client.get("/api/imports/options").json()
-    assert set(data["ocr"]) == {"available", "languages", "default"}
+    assert set(data["ocr"]) == {"available", "languages", "default", "install_hint"}
     assert data["max_upload_bytes"] > 0
 
 

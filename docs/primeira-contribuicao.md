@@ -34,7 +34,8 @@ Falhas de segurança são a exceção: não abra issue, siga o
 
 Só isso. Python, Tesseract, as bibliotecas e as ferramentas de teste vêm
 dentro do container. Você não instala nada disso no seu computador, e não
-deve: o projeto só roda em container.
+deve: o desenvolvimento roda em container. (Quem só usa o Interlinear pode
+instalá-lo sem Docker, com o `uv`; para desenvolver, o caminho é este.)
 
 ## Escolhendo o que fazer
 

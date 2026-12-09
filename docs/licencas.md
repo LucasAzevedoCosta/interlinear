@@ -26,8 +26,12 @@ As cores escuras da interface seguem a escala de cinzas do tema escuro do
 **Spectrum**, o sistema de design aberto da Adobe (Apache-2.0). Só os valores
 de cor foram aproveitados; nenhum arquivo do Spectrum vai no projeto.
 
-O OCR usa o **Tesseract** (Apache-2.0), chamado como programa externo e
-instalado na imagem Docker.
+O OCR usa o **Tesseract** (Apache-2.0), chamado como programa externo:
+instalado na imagem Docker, ou pela própria pessoa, sem Docker.
+
+Para gerar o pacote do PyPI, o build usa o **hatchling** e o
+**hatch-fancy-pypi-readme** (os dois MIT). Rodam só na hora de gerar o pacote
+e não vão dentro dele.
 
 O caminho mais comum para OCR em Python, o `ocrmypdf` (MPL-2.0), ficou de
 fora porque depende do **Ghostscript**, que é AGPL. É a mesma armadilha

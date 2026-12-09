@@ -333,8 +333,7 @@ async function loadImportOptions() {
   $('importOcrHint').textContent = ocr.available
     ? '"Todas as páginas" serve para PDFs cujo texto sai embaralhado ou com ' +
       'letras trocadas. O OCR leva cerca de 1 segundo por página.'
-    : 'O Tesseract não está instalado: páginas escaneadas ficam sem texto. ' +
-      'Reconstrua a imagem: docker compose up -d --build.';
+    : `O Tesseract não está instalado: páginas escaneadas ficam sem texto. ${ocr.install_hint}`;
 
   const langs = $('importLangs');
   langs.innerHTML = '';

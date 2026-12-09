@@ -15,6 +15,11 @@ A seção de cada versão vira o texto do GitHub Release (veja
   comando `interlinear` sobe o app em `127.0.0.1` (na porta 8000 ou na
   próxima livre) e abre o navegador. Os dados ficam na pasta de dados de
   aplicativo de cada sistema. O Docker continua funcionando como antes.
+- Pacote no PyPI, `interlinear-epub` (o nome `interlinear` já era de outro
+  projeto): `uv tool install interlinear-epub` instala o comando
+  `interlinear`. Cada versão é publicada pelo mesmo pipeline das imagens.
+- Sem Docker, a mensagem de quando falta o Tesseract diz como instalá-lo em
+  cada sistema, e no Windows ele também é procurado onde o instalador o põe.
 - Claude pela assinatura fora do Docker: o botão "Entrar com a conta Claude"
   abre o login oficial do Claude Code numa janela de terminal, e o login fica
   numa pasta do Interlinear, separado do Claude Code que a pessoa usa no

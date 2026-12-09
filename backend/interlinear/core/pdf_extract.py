@@ -1163,8 +1163,8 @@ def _add_ocr_lines(
         if not lines:
             raise ValueError(
                 "Nenhum texto extraível encontrado. O PDF provavelmente é "
-                "escaneado e precisa de OCR, mas o Tesseract não foi encontrado na "
-                "imagem. Reconstrua com docker compose up -d --build e importe de novo."
+                "escaneado e precisa de OCR, mas o Tesseract não foi encontrado. "
+                f"{ocr.install_hint()} Depois, importe de novo."
             )
         # PDF misto: o texto que há vale mais que recusar o livro inteiro.
         report.scanned_without_ocr = list(pages)

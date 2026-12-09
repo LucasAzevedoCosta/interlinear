@@ -27,7 +27,7 @@ PORT_ATTEMPTS = 10
 
 def version() -> str:
     try:
-        return metadata.version("interlinear")
+        return metadata.version("interlinear-epub")
     except metadata.PackageNotFoundError:
         return "desenvolvimento"
 

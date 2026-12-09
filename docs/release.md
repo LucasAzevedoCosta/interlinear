@@ -34,11 +34,41 @@ Uma versão nasce de uma tag `vX.Y.Z`. Empurrar a tag dispara o workflow
      Claude Code
 4. Cria o GitHub Release com a seção da versão no CHANGELOG, as instruções de
    instalação e o digest de cada imagem.
+5. Gera o pacote (`interlinear-epub`, wheel e sdist), confere a instalação
+   num Python limpo, publica no [PyPI](https://pypi.org/project/interlinear-epub/)
+   e anexa os arquivos ao GitHub Release. Só roda se os passos anteriores
+   passaram.
 
 Para publicar de novo uma tag que já existe (depois de um erro no pipeline,
 por exemplo), rode o workflow **Release** pela aba **Actions** informando a tag.
 
 ## Primeira publicação
+
+### PyPI
+
+O nome `interlinear` já é de outro projeto no PyPI: o pacote é publicado como
+**`interlinear-epub`** (o comando e o pacote Python continuam `interlinear`).
+
+A publicação usa **Trusted Publishing**: o PyPI confia no workflow deste
+repositório, sem token guardado no GitHub. Antes da primeira tag com o PyPI,
+uma vez só:
+
+1. Entre no [PyPI](https://pypi.org) e abra **Your projects → Publishing →
+   Add a new pending publisher** (o projeto ainda não existe).
+2. Preencha: projeto `interlinear-epub`, dono `LucasAzevedoCosta`,
+   repositório `interlinear`, workflow `release.yml`, ambiente `pypi`.
+3. No GitHub, **Settings → Environments → New environment**, nome `pypi`.
+   Dá para exigir aprovação manual antes de cada publicação.
+
+Sem isso, o job **Publica no PyPI** falha, mas as imagens e o GitHub Release
+já terão saído. Depois de configurar, rode o workflow **Release** de novo pela
+aba **Actions** com a mesma tag. O pipeline refaz as imagens sem problema, e
+no PyPI pula o que já tiver subido.
+
+Uma versão publicada no PyPI não pode ser substituída, só retirada
+(*yank*). Corrigir um erro é sair uma versão nova.
+
+### ghcr.io
 
 O pacote no ghcr.io nasce **privado**. Depois da primeira release, abra
 **Packages → interlinear → Package settings** no GitHub e mude a visibilidade

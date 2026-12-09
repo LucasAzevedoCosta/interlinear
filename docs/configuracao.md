@@ -1,6 +1,8 @@
 # Configuração
 
-Tudo se configura por variáveis num arquivo `.env` ao lado do `compose.yaml`.
+Com Docker, tudo se configura por variáveis num arquivo `.env` ao lado do
+`compose.yaml`. Instalado sem Docker, as mesmas variáveis valem no ambiente
+de quem roda o comando `interlinear` (veja "Sem Docker", abaixo).
 O [`.env.example`](../.env.example) traz todas, comentadas: copie para `.env`
 e preencha só o que for usar.
 
@@ -15,7 +17,7 @@ docker compose up -d     # recria o container com os valores novos
 | --------------------------- | ------------------------------------------------- |
 | `INTERLINEAR_IMAGE_TAG`     | `latest` (padrão) ou `claude`, a imagem com o Claude Code |
 | `INTERLINEAR_WITH_CLAUDE`   | `1` inclui o Claude Code ao construir do código (`--build`) |
-| `INTERLINEAR_PORT`          | Porta no seu computador (padrão `8000`)           |
+| `INTERLINEAR_PORT`          | Porta no seu computador (padrão `8000`; sem Docker, se estiver ocupada, a próxima livre) |
 | `INTERLINEAR_ALLOWED_HOSTS` | Nomes extras aceitos no `Host`, separados por vírgula (`*` desliga a checagem) |
 | `INTERLINEAR_OPENAI_KEY`    | Chave da OpenAI, tem prioridade sobre a salva     |
 | `INTERLINEAR_ANTHROPIC_KEY` | Idem, Anthropic                                   |
@@ -51,9 +53,39 @@ atualizações e rebuilds; `docker compose down -v` apaga tudo.
 
 O login do Claude Code fica no volume `interlinear-claude`.
 
+## Sem Docker
+
+Instalado com `uv tool install interlinear-epub`, o comando `interlinear`
+sobe o app em `127.0.0.1` e abre o navegador. Opções: `--port` escolhe a
+porta (só ela; sem `--port`, a 8000 ou a próxima livre), `--no-browser` não
+abre o navegador, `--version` mostra a versão.
+
+Os dados ficam na pasta de dados do sistema, ou em `INTERLINEAR_DATA_DIR`:
+
+| Sistema | Pasta |
+| ------- | ----- |
+| macOS | `~/Library/Application Support/Interlinear` |
+| Linux | `~/.local/share/interlinear` (ou `$XDG_DATA_HOME/interlinear`) |
+| Windows | `%LOCALAPPDATA%\Interlinear` |
+
+Desinstalar (`uv tool uninstall interlinear-epub`) não apaga essa pasta. O
+login do Claude Code do Interlinear fica dentro dela, em `claude/`
+([docs/provedores.md](provedores.md)).
+
+O OCR usa o Tesseract instalado no sistema (o README diz como instalar). No
+Windows, o Interlinear também o procura onde o instalador o põe
+(`C:\Program Files\Tesseract-OCR`). Para outros idiomas, instale os
+pacotes de idioma do Tesseract e ajuste `INTERLINEAR_OCR_LANGS`.
+
+Ollama e LM Studio são procurados em `localhost`. Não há opção para expor o
+app na rede: para isso, use o Docker (abaixo).
+
 ## IA local
 
-O container alcança o Ollama e o LM Studio do seu computador por
+Sem Docker, o Interlinear acha o Ollama e o LM Studio em `localhost`, sem
+configurar nada.
+
+No Docker, o container alcança o Ollama e o LM Studio do seu computador por
 `host.docker.internal`, já configurado. O LM Studio precisa estar servindo na
 rede (opção *Serve on Local Network*), não só em `localhost`.
 

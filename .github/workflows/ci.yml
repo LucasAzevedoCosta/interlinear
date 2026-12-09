@@ -1,8 +1,9 @@
 name: CI
 
-# Tudo acontece em container: os testes dentro da imagem `dev` do Dockerfile,
-# a mesma do `docker compose run --rm dev`, e o teste da instalação como
-# pacote num Python limpo.
+# Os testes e as ferramentas de qualidade rodam na imagem `dev` do Dockerfile,
+# a mesma do `docker compose run --rm dev`. A instalação como pacote é
+# testada num Python limpo em container e, fora dele, em Linux, macOS e
+# Windows: é o caminho de quem usa o Interlinear sem Docker.
 
 on:
   push:
@@ -90,3 +91,28 @@ jobs:
 
       - name: Gera o wheel, instala num Python limpo e sobe o app
         run: docker run --rm -v "$PWD:/src:ro" python:3.12-slim sh /src/tests/instalacao.sh
+
+  sistemas:
+    name: Instalação em ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+
+      # O que a pessoa faz: uv tool install, que baixa o Python sozinho.
+      - name: Gera e instala o pacote
+        shell: bash
+        run: |
+          uv build --wheel
+          uv tool install --python 3.12 dist/interlinear_epub-*.whl
+          uv tool dir --bin >> "$GITHUB_PATH"
+
+      - name: Sobe o app e confere
+        shell: bash
+        run: uv run --no-project --python 3.12 python -I tests/instalacao_smoke.py
+

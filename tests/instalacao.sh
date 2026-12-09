@@ -1,12 +1,12 @@
 #!/bin/sh
 # Teste da instalação como pacote: gera o wheel, instala num Python limpo, sem
 # o código-fonte por perto, e confere que o comando `interlinear` sobe o app
-# com a interface. Roda num container (a CI e o CONTRIBUTING usam assim):
+# com a interface (tests/instalacao_smoke.py, que a CI também roda em macOS e
+# Windows). Roda num container (a CI e o CONTRIBUTING usam assim):
 #
 #   docker run --rm -v "$PWD:/src:ro" python:3.12-slim sh /src/tests/instalacao.sh
 set -eu
 
-PORT=8765
 export PIP_DISABLE_PIP_VERSION_CHECK=1 PIP_ROOT_USER_ACTION=ignore
 
 echo "== Gera o wheel"
@@ -19,47 +19,37 @@ ls /tmp/dist
 echo "== Confere o conteúdo"
 python - <<'EOF'
 import glob, zipfile
-names = zipfile.ZipFile(glob.glob("/tmp/dist/interlinear-*.whl")[0]).namelist()
+names = zipfile.ZipFile(glob.glob("/tmp/dist/interlinear_epub-*.whl")[0]).namelist()
 for needed in ("interlinear/main.py", "interlinear/cli.py", "interlinear/frontend/index.html"):
     assert needed in names, f"falta {needed} no wheel"
 assert not any(n.startswith(("tests/", "app/")) for n in names), "o wheel leva o que não devia"
 print(len(names), "arquivos, interface incluída")
 EOF
 
+echo "== Confere o sdist"
+# Só o que é do pacote: nada de tests/, docs/ nem anotações locais fora do
+# git (o include do pyproject.toml já pegou um README.md de subpasta uma vez).
+pip install --quiet build
+python -m build --sdist --outdir /tmp/dist /tmp/src > /dev/null
+python - <<'EOF'
+import glob, tarfile
+archive = tarfile.open(glob.glob("/tmp/dist/interlinear_epub-*.tar.gz")[0])
+names = [m.name.split("/", 1)[1] for m in archive.getmembers() if m.isfile()]
+loose = {"PKG-INFO", "README.md", "LICENSE", "CHANGELOG.md", "pyproject.toml", ".gitignore"}
+extra = [n for n in names if not n.startswith(("backend/interlinear/", "frontend/")) and n not in loose]
+assert not extra, f"o sdist leva o que não devia: {extra}"
+print(len(names), "arquivos no sdist, nada a mais")
+EOF
+
 echo "== Instala"
-pip install --quiet /tmp/dist/interlinear-*.whl
+pip install --quiet /tmp/dist/interlinear_epub-*.whl
 rm -rf /tmp/src
 command -v interlinear
 interlinear --version
 
 echo "== Sobe o app"
 # Sem INTERLINEAR_DATA_DIR: o padrão do sistema (Linux: ~/.local/share).
+# -I: o script não importa nada da pasta dele, só fala com o app instalado.
 unset INTERLINEAR_DATA_DIR
-cd /
-interlinear --no-browser --port "$PORT" > /tmp/interlinear.log 2>&1 &
-PID=$!
-
-python - "$PORT" <<'EOF'
-import json, os, sys, time, urllib.request
-base = f"http://127.0.0.1:{sys.argv[1]}"
-for _ in range(60):
-    try:
-        health = json.load(urllib.request.urlopen(f"{base}/api/health", timeout=2))
-        break
-    except OSError:
-        time.sleep(0.5)
-else:
-    sys.exit("o app não respondeu em 30s")
-expected = os.path.expanduser("~/.local/share/interlinear")
-assert health["data_dir"] == expected, health
-assert os.path.isdir(expected), "a pasta de dados não foi criada"
-page = urllib.request.urlopen(f"{base}/", timeout=5).read().decode()
-assert "<html" in page.lower(), "a interface não foi servida"
-urllib.request.urlopen(f"{base}/app.js", timeout=5).read()
-print("health ok, dados em", health["data_dir"], "e interface servida")
-EOF
-
-kill "$PID"
-wait "$PID" 2>/dev/null || true
-cat /tmp/interlinear.log
+python -I /src/tests/instalacao_smoke.py
 echo "== Instalação ok"

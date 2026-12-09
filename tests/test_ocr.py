@@ -155,8 +155,32 @@ def test_sem_tesseract_explica_o_que_fazer(tmp_path, monkeypatch):
     c.save()
     monkeypatch.setattr(ocr, "available", lambda: False)
 
-    with pytest.raises(ValueError, match="Tesseract"):
+    with pytest.raises(ValueError, match="Tesseract") as error:
         extract_blocks(str(path))
+    assert ocr.install_hint() in str(error.value)
+
+
+def test_como_instalar_o_tesseract_depende_de_onde_roda(monkeypatch):
+    monkeypatch.setenv("INTERLINEAR_IN_CONTAINER", "1")
+    assert "docker compose up -d --build" in ocr.install_hint("darwin")
+
+    monkeypatch.delenv("INTERLINEAR_IN_CONTAINER")
+    assert "brew install tesseract" in ocr.install_hint("darwin")
+    assert "UB-Mannheim" in ocr.install_hint("win32")
+    assert "apt install tesseract-ocr" in ocr.install_hint("linux")
+
+
+def test_no_windows_acha_o_tesseract_fora_do_path(monkeypatch, tmp_path):
+    exe = tmp_path / "Tesseract-OCR" / "tesseract.exe"
+    exe.parent.mkdir()
+    exe.write_text("")
+    monkeypatch.setattr(ocr.shutil, "which", lambda name: None)
+    monkeypatch.setattr(ocr, "_WINDOWS_DEFAULTS", (str(tmp_path / "nao-existe"), str(exe)))
+
+    monkeypatch.setattr(ocr.sys, "platform", "win32")
+    assert ocr.tesseract_path() == str(exe)
+    monkeypatch.setattr(ocr.sys, "platform", "linux")
+    assert ocr.tesseract_path() is None
 
 
 def test_pdf_escaneado_passa_pelo_ocr(tmp_path):

@@ -6,8 +6,8 @@ Transforma um PDF num EPUB de verdade, deixa você arrumar o resultado vendo
 como vai ficar no leitor e traduz o livro inteiro com o modelo de IA que você
 escolher, inclusive em versão bilíngue.
 
-Roda no seu computador, dentro do Docker. Nenhum texto sai dele, a não ser
-para o provedor de IA que você configurar.
+Roda no seu computador. Nenhum texto sai dele, a não ser para o provedor de
+IA que você configurar.
 
 ![A bancada traduzindo Alice no País das Maravilhas: capítulos, o original em inglês acima de cada tradução e a prévia do EPUB bilíngue](docs/bancada.png)
 
@@ -41,6 +41,12 @@ o que vai para o arquivo.
 
 ## Instalação
 
+Dois caminhos. Com **Docker**, vem tudo incluso: o OCR e, numa imagem à
+parte, o Claude Code. **Sem Docker**, a instalação é mais leve, mas o OCR e o
+Claude Code são instalados à parte.
+
+### Com Docker
+
 Precisa só do Docker: [Docker Desktop](https://www.docker.com/products/docker-desktop/)
 no Windows e no Mac, Docker Engine no Linux. Numa pasta vazia:
 
@@ -60,6 +66,41 @@ pelo navegador.
 | Ver os logs | `docker compose logs -f` |
 | Parar | `docker compose down` |
 | Apagar tudo, inclusive os livros | `docker compose down -v` |
+
+### Sem Docker
+
+Precisa do [uv](https://docs.astral.sh/uv/getting-started/installation/), que
+baixa o Python sozinho se você não tiver. Num terminal:
+
+```bash
+uv tool install interlinear-epub
+interlinear
+```
+
+O comando abre o Interlinear no navegador, em <http://127.0.0.1:8000> (ou na
+próxima porta livre). Só o seu computador acessa. Para encerrar, Ctrl+C no
+terminal. Os livros e as preferências ficam na pasta de dados do sistema (no
+macOS, `~/Library/Application Support/Interlinear`).
+
+| Para | Comando |
+| ---- | ------- |
+| Atualizar | `uv tool upgrade interlinear-epub` |
+| Desinstalar | `uv tool uninstall interlinear-epub` (os livros continuam na pasta de dados) |
+
+Para ler **PDF escaneado**, instale também o Tesseract:
+
+| Sistema | Como |
+| ------- | ---- |
+| macOS | `brew install tesseract tesseract-lang` |
+| Linux (Debian, Ubuntu) | `sudo apt install tesseract-ocr tesseract-ocr-por` |
+| Windows | o [instalador do Tesseract](https://github.com/UB-Mannheim/tesseract/wiki), marcando o português |
+
+Para traduzir com a **assinatura do Claude**, instale o
+[Claude Code](https://claude.com/claude-code) e entre pelo botão em
+**Configurações**. O login do Interlinear fica separado do Claude Code que
+você usa no terminal ([docs/provedores.md](docs/provedores.md)).
+
+### Configuração
 
 Chaves de API, IA local, Claude pela assinatura e as outras opções estão em
 [docs/configuracao.md](docs/configuracao.md) e

@@ -20,6 +20,7 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -51,8 +52,33 @@ _X_SIZE = re.compile(r"x_size\s+([\d.]+)")
 _BBOX = re.compile(r"bbox\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)")
 
 
+# O instalador do Tesseract para Windows não põe o programa no PATH.
+_WINDOWS_DEFAULTS = (
+    r"C:\Program Files\Tesseract-OCR\tesseract.exe",
+    r"C:\Program Files (x86)\Tesseract-OCR\tesseract.exe",
+)
+
+
 def tesseract_path() -> str | None:
-    return shutil.which("tesseract")
+    found = shutil.which("tesseract")
+    if found or sys.platform != "win32":
+        return found
+    return next((path for path in _WINDOWS_DEFAULTS if Path(path).is_file()), None)
+
+
+def install_hint(platform: str | None = None) -> str:
+    """Como instalar o Tesseract onde o Interlinear está rodando."""
+    if os.environ.get("INTERLINEAR_IN_CONTAINER") == "1":
+        return "Reconstrua a imagem: docker compose up -d --build."
+    platform = platform or sys.platform
+    if platform == "darwin":
+        return "Instale com o Homebrew: brew install tesseract tesseract-lang."
+    if platform == "win32":
+        return (
+            "Instale o Tesseract para Windows (github.com/UB-Mannheim/tesseract/wiki), "
+            "marcando o idioma português, e abra o Interlinear de novo."
+        )
+    return "Instale pelo sistema, por exemplo: sudo apt install tesseract-ocr tesseract-ocr-por."
 
 
 def available() -> bool:

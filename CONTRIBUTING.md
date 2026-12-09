@@ -22,9 +22,15 @@ técnicas) e, se for mexer na extração de PDF, o [docs/conversao.md](docs/conv
 
 ## Preparando o ambiente
 
-O Interlinear só roda em container, inclusive no desenvolvimento: precisa do
-git e do Docker, e de nada mais. Python, Tesseract e as ferramentas de
-qualidade vêm na imagem `dev` do `Dockerfile`.
+O desenvolvimento roda em container: precisa do git e do Docker, e de nada
+mais. Python, Tesseract e as ferramentas de qualidade vêm na imagem `dev` do
+`Dockerfile`. Não crie ambiente virtual nem rode os testes direto no seu
+computador: o container é o mesmo da CI, e assim um teste que passa aí passa
+lá.
+
+Quem só usa o Interlinear pode instalá-lo sem Docker, como pacote
+(`uv tool install interlinear-epub`, veja o README). Esse caminho é testado
+pela CI em Linux, macOS e Windows, mas não é o ambiente de desenvolvimento.
 
 ```bash
 git clone https://github.com/<seu-usuario>/interlinear.git   # o seu fork
@@ -63,8 +69,10 @@ docker compose run --rm dev pip-audit -r requirements.txt         # dependência
 ```
 
 A CI também constrói a imagem de produção e confere que ela sobe e responde,
-e testa a instalação como pacote: gera o wheel, instala num Python limpo e
-sobe o app pelo comando `interlinear`. Para rodar esse teste:
+e testa a instalação como pacote: gera o wheel e o sdist, confere o que vai
+dentro, instala num Python limpo e sobe o app pelo comando `interlinear`. Faz
+isso em container e, fora dele, em Linux, macOS e Windows. Para rodar o teste
+do container:
 
 ```bash
 docker run --rm -v "$PWD:/src:ro" python:3.12-slim sh /src/tests/instalacao.sh

@@ -39,6 +39,8 @@ async def import_choices() -> dict[str, Any]:
             "available": available,
             "languages": await asyncio.to_thread(ocr.installed_languages) if available else [],
             "default": await asyncio.to_thread(ocr.languages) if available else "",
+            # Sem o Tesseract: como instalar, no container ou neste sistema.
+            "install_hint": "" if available else ocr.install_hint(),
         },
         "languages": [{"code": code, "name": name} for code, name in LANGUAGES.items()],
         "max_upload_bytes": MAX_UPLOAD_BYTES,
