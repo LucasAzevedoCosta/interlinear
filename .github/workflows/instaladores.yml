@@ -9,7 +9,8 @@ name: Instaladores
 #
 # Roda:
 #   - chamado pelo release.yml numa tag, e aí anexa os instaladores ao Release;
-#   - em push e pull request que mexem no empacotamento, para conferir;
+#   - em push e pull request que mexem no app ou no empacotamento: é o único
+#     lugar em que o app roda no Windows e no macOS de verdade;
 #   - à mão, pela aba Actions (os instaladores ficam nos artefatos do run).
 
 on:
@@ -24,14 +25,20 @@ on:
     branches: [main]
     paths:
       - "packaging/**"
-      - "backend/interlinear/desktop.py"
+      # O código todo, e não só o desktop.py: o app empacotado roda em
+      # Windows, que o resto da CI (em container Linux) não cobre.
+      - "backend/**"
+      - "frontend/**"
       - "tests/instalacao_smoke.py"
       - "tests/app_ponta_a_ponta.py"
       - ".github/workflows/instaladores.yml"
   pull_request:
     paths:
       - "packaging/**"
-      - "backend/interlinear/desktop.py"
+      # O código todo, e não só o desktop.py: o app empacotado roda em
+      # Windows, que o resto da CI (em container Linux) não cobre.
+      - "backend/**"
+      - "frontend/**"
       - "tests/instalacao_smoke.py"
       - "tests/app_ponta_a_ponta.py"
       - ".github/workflows/instaladores.yml"

@@ -11,6 +11,7 @@ import tempfile
 import time
 from collections import Counter
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from .blocks import Document
@@ -104,16 +105,23 @@ def import_file(
     started = time.monotonic()
     report: ExtractionReport | None = None
 
-    # Os extratores trabalham com caminho em disco, não com bytes.
-    with tempfile.NamedTemporaryFile(suffix=suffix, delete=True) as temporary:
-        temporary.write(data)
-        temporary.flush()
+    # Os extratores trabalham com caminho em disco, não com bytes. O arquivo
+    # é gravado e FECHADO antes de o extrator abri-lo pelo nome: no Windows, um
+    # NamedTemporaryFile ainda aberto não pode ser aberto de novo ("Permission
+    # denied"), e importar falhava em qualquer Windows fora do Docker. Na
+    # limpeza, um arquivo que o extrator ainda segure no Windows não derruba a
+    # importação: a pasta fica para o sistema limpar.
+    with tempfile.TemporaryDirectory(
+        prefix="interlinear-import-", ignore_cleanup_errors=True
+    ) as folder:
+        source = Path(folder) / f"original{suffix}"
+        source.write_bytes(data)
 
         if suffix == ".pdf":
             report = ExtractionReport()
             images: dict[str, bytes] = {}
             blocks, guessed_title = extract_blocks(
-                temporary.name,
+                str(source),
                 source_name=filename,
                 images=images,
                 ocr_mode=options.ocr_mode,
@@ -126,7 +134,7 @@ def import_file(
         else:
             if on_progress:
                 on_progress("read", 0, 1)
-            document = read_epub(temporary.name)
+            document = read_epub(str(source))
             if options.title:
                 document.title = options.title
             if on_progress:

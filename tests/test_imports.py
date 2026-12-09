@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import threading
 import time
@@ -155,6 +156,53 @@ def test_opcoes_chegam_ao_extrator(client, monkeypatch):
     )
     assert _wait(client, job["id"])["status"] == "done"
     assert received["ocr_mode"] == "force" and received["ocr_languages"] == "por"
+
+
+def _descritores_abertos_em(path: str) -> list[str]:
+    """Os descritores deste processo abertos no arquivo (Linux, via /proc)."""
+    folder = Path("/proc/self/fd")
+    target = Path(path).resolve()
+    found = []
+    for fd in folder.iterdir():
+        try:
+            if Path(os.readlink(fd)) == target:
+                found.append(fd.name)
+        except OSError:
+            continue
+    return found
+
+
+@pytest.mark.skipif(not Path("/proc/self/fd").is_dir(), reason="precisa do /proc (Linux)")
+@pytest.mark.parametrize("suffix", [".pdf", ".epub"])
+def test_extrator_recebe_o_arquivo_ja_fechado(monkeypatch, suffix):
+    """No Windows, um arquivo temporário ainda aberto não pode ser reaberto pelo
+    nome, e importar falhava com "Permission denied" (pego pela CI do
+    instalador). Aqui no Linux a reabertura funcionaria, então o teste confere a
+    causa: quando o extrator abre o arquivo, ninguém mais o segura aberto."""
+    seen: dict = {}
+
+    def spy_pdf(path, **kwargs):
+        seen["path"], seen["fds"] = path, _descritores_abertos_em(path)
+        seen["content"] = Path(path).read_bytes()
+        return [Block(kind="paragraph", text="Texto.")], "T"
+
+    def spy_epub(path):
+        seen["path"], seen["fds"] = path, _descritores_abertos_em(path)
+        seen["content"] = Path(path).read_bytes()
+        return Document(
+            title="T", chapters=[Chapter(title="C", blocks=[Block(kind="paragraph", text="x")])]
+        )
+
+    monkeypatch.setattr(importer, "extract_blocks", spy_pdf)
+    monkeypatch.setattr(importer, "read_epub", spy_epub)
+
+    importer.import_file(b"conteudo", suffix, f"livro{suffix}", ImportOptions(purpose="translate"))
+
+    assert seen["fds"] == []
+    assert seen["content"] == b"conteudo"
+    assert seen["path"].endswith(suffix)
+    # A pasta temporária some depois da importação.
+    assert not Path(seen["path"]).exists()
 
 
 def test_paginas_em_trechos():
