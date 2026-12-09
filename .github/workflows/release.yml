@@ -242,5 +242,7 @@ jobs:
       - name: Anexa ao GitHub Release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: gh release upload "$TAG" dist/* --clobber
+        # Só o pacote: o dist/ também tem os comprovantes (.publish.attestation)
+        # que a publicação gera, e eles só poluiriam a lista de downloads.
+        run: gh release upload "$TAG" dist/*.whl dist/*.tar.gz --clobber
 
