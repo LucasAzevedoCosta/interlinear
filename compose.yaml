@@ -31,6 +31,9 @@ services:
       INTERLINEAR_ANTHROPIC_KEY: ${INTERLINEAR_ANTHROPIC_KEY:-}
       INTERLINEAR_GOOGLE_KEY: ${INTERLINEAR_GOOGLE_KEY:-}
       INTERLINEAR_COMPAT_KEY: ${INTERLINEAR_COMPAT_KEY:-}
+      # Senha (de app) do SMTP para o envio ao Kindle. No container não há
+      # chaveiro do sistema, então ela só pode vir daqui.
+      INTERLINEAR_SMTP_PASSWORD: ${INTERLINEAR_SMTP_PASSWORD:-}
     extra_hosts:
       # No Docker Desktop já existe; no Linux precisa deste mapeamento.
       - "host.docker.internal:host-gateway"

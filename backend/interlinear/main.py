@@ -19,7 +19,7 @@ from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 
 from .config import data_root
-from .routes import ai, imports, projects, review, workspace
+from .routes import ai, imports, kindle, projects, review, workspace
 
 logging.basicConfig(
     level=os.environ.get("INTERLINEAR_LOG_LEVEL", "INFO"),
@@ -66,6 +66,7 @@ app.include_router(imports.router)
 app.include_router(ai.router)
 app.include_router(review.router)
 app.include_router(workspace.router)
+app.include_router(kindle.router)
 
 
 # Escutar só em 127.0.0.1 não basta: um site aberto no navegador alcança a API

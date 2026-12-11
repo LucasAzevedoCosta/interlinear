@@ -257,9 +257,10 @@ def deliver(
     *,
     attempts: int = 3,
     delay: float = 2.0,
-    sleep: Callable[[float], None] = time.sleep,
+    sleep: Callable[[float], None] | None = None,
 ) -> None:
     """Entrega com espera exponencial, só para falhas antes da aceitação."""
+    sleep = sleep or time.sleep
     for attempt in range(1, attempts + 1):
         try:
             sender.send(message)

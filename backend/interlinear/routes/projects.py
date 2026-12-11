@@ -583,6 +583,12 @@ _LAYOUT_SUFFIX = {
 }
 
 
+def export_filename(document: Document, layout: str) -> str:
+    """O nome do EPUB exportado: título e formato. O envio ao Kindle usa o mesmo."""
+    safe_title = "".join(c for c in document.title if c.isalnum() or c in " -_").strip() or "livro"
+    return f"{safe_title} ({_LAYOUT_SUFFIX[layout]}).epub"
+
+
 def _layout_param(layout: str | None, translated: bool) -> str:
     """O formato pedido: `layout`, ou o `translated` de antes (só os dois de sempre)."""
     if layout is None:
@@ -603,9 +609,7 @@ async def export_epub(
     store = get_store()
     document = await _load(store, project_id, with_images=True)
 
-    suffix = _LAYOUT_SUFFIX[chosen]
-    safe_title = "".join(c for c in document.title if c.isalnum() or c in " -_").strip() or "livro"
-    output = store.project_dir(project_id) / f"{safe_title} ({suffix}).epub"
+    output = store.project_dir(project_id) / export_filename(document, chosen)
 
     await asyncio.to_thread(write_epub, document, output, layout=chosen)
 
