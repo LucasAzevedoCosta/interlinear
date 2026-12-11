@@ -382,3 +382,85 @@ def test_problema_vira_dicionario():
         "message": "mensagem",
         "path": "OEBPS/x.xhtml",
     }
+
+
+# --- Rota GET /api/projects/{id}/export/check ---------------------------------------
+
+
+@pytest.fixture
+def client(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from interlinear.deps import reset_caches
+
+    monkeypatch.setenv("INTERLINEAR_DATA_DIR", str(tmp_path))
+    reset_caches()
+    from interlinear.main import app
+
+    with TestClient(app, base_url="http://127.0.0.1") as test_client:
+        yield test_client
+    reset_caches()
+
+
+def _create(document: Document) -> str:
+    from interlinear.deps import get_store
+
+    return get_store().create(document, source_kind="epub", source_filename="x.epub").id
+
+
+def test_rota_sem_problemas(client):
+    project_id = _create(_document())
+    response = client.get(f"/api/projects/{project_id}/export/check?layout=paragraph")
+    assert response.status_code == 200, response.text
+    assert response.json() == {"layout": "paragraph", "problems": []}
+
+
+def test_rota_aponta_o_problema_e_o_download_continua(client):
+    from interlinear.deps import get_store
+
+    document = _document()
+    document.images = {"figura.png": b"\x89PNG-falso"}
+    project_id = _create(document)
+
+    response = client.get(f"/api/projects/{project_id}/export/check")
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["layout"] == "translated"
+    assert [(p["code"], p["severity"]) for p in body["problems"]] == [("imagem", "aviso")]
+    assert body["problems"][0]["path"] == "OEBPS/images/figura.png"
+
+    # A checagem não grava nada na pasta do projeto, e o download segue igual.
+    assert not list(get_store().project_dir(project_id).glob("*.epub"))
+    assert client.get(f"/api/projects/{project_id}/export").status_code == 200
+
+
+def test_rota_nao_bloqueia_o_download_nem_com_erro(client, monkeypatch):
+    from interlinear.routes import projects
+
+    project_id = _create(_document())
+    erro = Problem("xhtml", "erro", "XHTML malformado", "OEBPS/text/ch0001.xhtml")
+    monkeypatch.setattr(projects, "check_epub", lambda path, **kwargs: [erro])
+
+    body = client.get(f"/api/projects/{project_id}/export/check").json()
+    assert body["problems"] == [erro.to_dict()]
+    assert client.get(f"/api/projects/{project_id}/export").status_code == 200
+
+
+def test_rota_sem_limite_de_tamanho(client, monkeypatch):
+    from interlinear.routes import projects
+
+    chamadas: list[dict] = []
+
+    def espiao(path, **kwargs):
+        chamadas.append(kwargs)
+        return []
+
+    monkeypatch.setattr(projects, "check_epub", espiao)
+    client.get(f"/api/projects/{_create(_document())}/export/check").raise_for_status()
+    assert chamadas == [{}]
+
+
+def test_rota_formato_desconhecido_e_projeto_inexistente(client):
+    project_id = _create(_document())
+    assert client.get(f"/api/projects/{project_id}/export/check?layout=x").status_code == 400
+    assert client.get("/api/projects/nao-existe/export/check").status_code == 404
