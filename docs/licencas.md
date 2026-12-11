@@ -16,6 +16,13 @@ troque uma biblioteca por outra sem perceber o efeito.
 | `httpx`          | BSD     | Cliente dos provedores de IA |
 | `python-multipart` | Apache-2.0 | Upload de arquivos     |
 | `pypdfium2`      | Apache-2.0 / BSD-3 | Renderiza páginas para o OCR |
+| `keyring`        | MIT     | Guarda a senha do SMTP no chaveiro do sistema |
+
+O `keyring` traz junto `jaraco.classes`, `jaraco.functools`,
+`jaraco.context` e `more-itertools` (todos MIT). Em cada sistema, puxa ainda
+o acesso ao chaveiro de lá: no Linux, `SecretStorage` (BSD-3), `jeepney`
+(MIT) e `cryptography` (Apache-2.0 ou BSD-3); no Windows, `pywin32-ctypes`
+(BSD-3). No macOS fala direto com o Keychain, sem pacote a mais.
 
 Na interface, o encaixe de painéis da bancada usa o **dockview-core** 8.8.3
 (MIT), copiado para `frontend/vendor/dockview-core-8.8.3/` com a licença ao
