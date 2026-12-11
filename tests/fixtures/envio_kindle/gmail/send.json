@@ -1,0 +1,112 @@
+{
+  "_origem": "Derivado da documentação, não resposta real. 'metodo' é trecho copiado do documento de descoberta público da Gmail API (revisão 20261207, lido sem credencial em 2026-12-11); as respostas e erros foram montados a partir das páginas citadas, com ids e textos de exemplo.",
+  "_fonte": [
+    "https://gmail.googleapis.com/$discovery/rest?version=v1",
+    "https://developers.google.com/workspace/gmail/api/reference/rest/v1/users.messages/send",
+    "https://developers.google.com/workspace/gmail/api/guides/uploads",
+    "https://developers.google.com/workspace/gmail/api/guides/handle-errors",
+    "https://developers.google.com/workspace/gmail/api/reference/quota"
+  ],
+  "metodo": {
+    "id": "gmail.users.messages.send",
+    "httpMethod": "POST",
+    "path": "gmail/v1/users/{userId}/messages/send",
+    "mediaUpload": {
+      "accept": ["message/*"],
+      "maxSize": "36700160",
+      "protocols": {
+        "simple": {"multipart": true, "path": "/upload/gmail/v1/users/{userId}/messages/send"},
+        "resumable": {"multipart": true, "path": "/resumable/upload/gmail/v1/users/{userId}/messages/send"}
+      }
+    },
+    "scopes": [
+      "https://mail.google.com/",
+      "https://www.googleapis.com/auth/gmail.addons.current.action.compose",
+      "https://www.googleapis.com/auth/gmail.compose",
+      "https://www.googleapis.com/auth/gmail.modify",
+      "https://www.googleapis.com/auth/gmail.send",
+      "https://www.googleapis.com/auth/gmail.send.self"
+    ]
+  },
+  "urls": {
+    "metadados": "https://gmail.googleapis.com/gmail/v1/users/me/messages/send",
+    "upload_media": "https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=media",
+    "upload_multipart": "https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=multipart",
+    "upload_resumable": "https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=resumable"
+  },
+  "pedido_raw": {
+    "_nota": "Message.raw: a mensagem RFC 2822 inteira em base64url. Exemplo mínimo, sem anexo, só para conferir a codificação.",
+    "mensagem_rfc2822": "From: leitora.exemplo@gmail.com\r\nTo: leitora_abc123@kindle.com\r\nSubject: Alice no País das Maravilhas\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=utf-8\r\n\r\nEnviado pelo Interlinear.\r\n"
+  },
+  "resposta_ok": {
+    "_nota": "Resposta é um Message. A página de erros avisa: 200 não garante que o e-mail foi entregue.",
+    "status": 200,
+    "corpo": {"id": "18c0000000000001", "threadId": "18c0000000000001", "labelIds": ["SENT"]}
+  },
+  "resumable_inicio": {
+    "pedido_cabecalhos": {
+      "Content-Type": "application/json; charset=UTF-8",
+      "X-Upload-Content-Type": "message/rfc822",
+      "X-Upload-Content-Length": "2000000"
+    },
+    "resposta": {
+      "status": 200,
+      "cabecalhos": {"Location": "https://gmail.googleapis.com/upload/gmail/v1/users/me/messages/send?uploadType=resumable&upload_id=exemplo-derivado-da-documentacao"}
+    },
+    "_notas": [
+      "Pedaços múltiplos de 256 KiB (o último pode ser menor), com Content-Range.",
+      "Retomar: PUT vazio com 'Content-Range: bytes */<total>' devolve 308 com cabeçalho Range.",
+      "Sessão vencida: 404; erro sem volta: 410. Nos dois, recomeçar do zero."
+    ]
+  },
+  "erros": {
+    "401_credencial_invalida": {
+      "acao_esperada": "renovar o access token e tentar uma vez",
+      "status": 401,
+      "corpo": {"error": {"code": 401, "message": "Invalid Credentials", "errors": [{"domain": "global", "reason": "authError", "message": "Invalid Credentials", "locationType": "header", "location": "Authorization"}]}}
+    },
+    "403_escopo_insuficiente": {
+      "_nota": "Não está na página de erros da Gmail; formato geral das APIs do Google (ErrorInfo ACCESS_TOKEN_SCOPE_INSUFFICIENT). Conferir no teste real.",
+      "acao_esperada": "pedir login de novo",
+      "status": 403,
+      "corpo": {"error": {"code": 403, "message": "Request had insufficient authentication scopes.", "errors": [{"message": "Insufficient Permission", "domain": "global", "reason": "insufficientPermissions"}], "status": "PERMISSION_DENIED", "details": [{"@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": "ACCESS_TOKEN_SCOPE_INSUFFICIENT", "domain": "googleapis.com", "metadata": {"service": "gmail.googleapis.com", "method": "caribou.api.proto.MailboxService.SendMessage"}}]}}
+    },
+    "403_limite_diario": {
+      "acao_esperada": "erro claro, sem retry",
+      "status": 403,
+      "corpo": {"error": {"code": 403, "message": "Daily Limit Exceeded", "errors": [{"domain": "usageLimits", "reason": "dailyLimitExceeded", "message": "Daily Limit Exceeded"}]}}
+    },
+    "403_limite_por_usuario": {
+      "acao_esperada": "retry com espera exponencial",
+      "status": 403,
+      "corpo": {"error": {"code": 403, "message": "User Rate Limit Exceeded", "errors": [{"domain": "usageLimits", "reason": "userRateLimitExceeded", "message": "User Rate Limit Exceeded"}]}}
+    },
+    "403_limite_do_projeto": {
+      "acao_esperada": "retry com espera exponencial",
+      "status": 403,
+      "corpo": {"error": {"code": 403, "message": "Rate Limit Exceeded", "errors": [{"domain": "usageLimits", "reason": "rateLimitExceeded", "message": "Rate Limit Exceeded"}]}}
+    },
+    "403_politica_do_dominio": {
+      "acao_esperada": "erro claro: o administrador do domínio desligou apps do Gmail",
+      "status": 403,
+      "corpo": {"error": {"code": 403, "message": "The domain administrators have disabled Gmail apps.", "errors": [{"domain": "global", "reason": "domainPolicy", "message": "The domain administrators have disabled Gmail apps."}]}}
+    },
+    "429_limite_de_envio": {
+      "_nota": "A página não traz JSON para 429; o corpo segue o formato dos outros. Exceder o limite diário de envio pode manter o erro por horas.",
+      "acao_esperada": "erro claro de limite de envio, sem laço de retry",
+      "status": 429,
+      "corpo": {"error": {"code": 429, "message": "Too many requests: User-rate limit exceeded (Mail sending)", "errors": [{"domain": "usageLimits", "reason": "rateLimitExceeded", "message": "Too many requests: User-rate limit exceeded (Mail sending)"}], "status": "RESOURCE_EXHAUSTED"}}
+    },
+    "500_erro_interno": {
+      "acao_esperada": "retry com espera exponencial (1 s, 2 s, 4 s...)",
+      "status": 500,
+      "corpo": {"error": {"code": 500, "message": "Backend Error", "errors": [{"domain": "global", "reason": "backendError", "message": "Backend Error"}]}}
+    }
+  },
+  "cotas": {
+    "unidades_por_send": 100,
+    "unidades_por_minuto_por_usuario": 6000,
+    "unidades_por_minuto_por_projeto": 1200000,
+    "destinatarios_por_mensagem": 500
+  }
+}

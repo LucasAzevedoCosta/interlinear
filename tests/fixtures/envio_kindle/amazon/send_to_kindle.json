@@ -1,0 +1,43 @@
+{
+  "_origem": "Derivado da documentação, não resposta real. Regras lidas em 2026-12-11 nas páginas de ajuda da Amazon (espelho digprjsurvey.amazon.com; amazon.com respondeu 503 ao robô). A Amazon não manda resposta ao remetente nem ao app: os códigos abaixo aparecem para a pessoa dona do Kindle.",
+  "_fonte": [
+    "https://www.amazon.com/gp/help/customer/display.html?nodeId=G7NECT4B4ZWHQ8WV",
+    "https://www.amazon.com/gp/help/customer/display.html?nodeId=G5WYD9SAF7PGXRNA",
+    "https://www.amazon.com/gp/help/customer/display.html?nodeId=GX9XLEVV8G4DB28H",
+    "https://digprjsurvey.amazon.com/csad/help/node/T48rsVm3gY7KeGkKUk"
+  ],
+  "formatos_aceitos": ["epub", "pdf", "txt", "rtf", "html", "htm", "jpeg", "jpg", "gif", "png", "bmp"],
+  "_nota_formatos": "Lista da página 'Learn About Sending Documents'. DOC/DOCX aparecem só no código de erro E003 (Word 97 ou mais novo); MOBI não está na lista e tem código de erro próprio (E002).",
+  "limites_email": {
+    "tamanho_total_mb": 50,
+    "anexos_por_email": 25,
+    "destinatarios_por_email": 15,
+    "remetentes_aprovados": 15,
+    "dias_tentando_entregar": 60,
+    "zip_aceito": true
+  },
+  "limite_web_mb": 200,
+  "lista_de_remetentes": {
+    "onde": "https://www.amazon.com/mycd → Preferências → Configurações de documentos pessoais → Lista de e-mails aprovados para documentos pessoais → Adicionar novo endereço",
+    "regra": "Só chegam documentos de endereços que estão na lista."
+  },
+  "codigos_de_erro": {
+    "E001": "formato não suportado, arquivo corrompido ou inválido",
+    "E002": "MOBI com problema: exportar de novo a partir do original",
+    "E003": "Word com problema: salvar como DOC/DOCX do Word 97 ou mais novo",
+    "E004": "arquivo protegido por senha ou criptografado",
+    "E005": "PDF protegido por senha",
+    "E006": "mais de 25 anexos",
+    "E007": "anexo acima de 50 MB antes da compressão",
+    "E008": "mais de 15 destinatários",
+    "E009": "nenhum anexo encontrado",
+    "E010": "aviso leve: envios demais",
+    "E011": "aviso final: uso em análise",
+    "E012": "envio suspenso",
+    "E013": "entregue sem recursos (refluxo de texto, tamanho da letra, Scribe)",
+    "E014": "remetente fora da lista de aprovados",
+    "E015": "página HTML sem conteúdo extraível",
+    "E016": "entregue sem recursos (mesma orientação do E013; limite de 8.000 páginas)",
+    "E999": "erro interno ou manutenção: tentar de novo em 15 a 30 minutos"
+  }
+}
