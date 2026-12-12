@@ -381,5 +381,33 @@ def test_disponivel_fora_do_docker_com_chaveiro_e_cliente(monkeypatch, chaveiro)
     assert google_auth.unavailable_reason() == ""
 
 
+def test_constantes_vazias_no_codigo():
+    # Até o projeto do Google Cloud existir (checklist da Fase 0).
+    assert google_auth.GOOGLE_CLIENT_ID == ""
+    assert google_auth.GOOGLE_CLIENT_SECRET == ""
+
+
+def test_cliente_das_constantes(monkeypatch):
+    monkeypatch.delenv("INTERLINEAR_GOOGLE_CLIENT_ID", raising=False)
+    monkeypatch.delenv("INTERLINEAR_GOOGLE_CLIENT_SECRET", raising=False)
+    assert google_auth.oauth_client() is None
+    monkeypatch.setattr(google_auth, "GOOGLE_CLIENT_ID", "id-do-app.apps.googleusercontent.com")
+    monkeypatch.setattr(google_auth, "GOOGLE_CLIENT_SECRET", "secret-do-app")
+    assert google_auth.oauth_client() == OAuthClient(
+        "id-do-app.apps.googleusercontent.com", "secret-do-app"
+    )
+
+
+def test_variavel_vale_por_cima_das_constantes(monkeypatch):
+    monkeypatch.setattr(google_auth, "GOOGLE_CLIENT_ID", "id-do-app")
+    monkeypatch.setattr(google_auth, "GOOGLE_CLIENT_SECRET", "secret-do-app")
+    monkeypatch.setenv("INTERLINEAR_GOOGLE_CLIENT_ID", "id-de-teste")
+    monkeypatch.delenv("INTERLINEAR_GOOGLE_CLIENT_SECRET", raising=False)
+    # O secret do app não vai junto com o id de outro projeto.
+    assert google_auth.oauth_client() == OAuthClient("id-de-teste", "")
+    monkeypatch.setenv("INTERLINEAR_GOOGLE_CLIENT_SECRET", "secret-de-teste")
+    assert google_auth.oauth_client() == OAuthClient("id-de-teste", "secret-de-teste")
+
+
 def test_segredo_do_cliente_fora_do_repr():
     assert "segredo" not in repr(OAuthClient(CLIENT_ID, "segredo"))

@@ -55,6 +55,16 @@ GMAIL_SEND_SCOPE = "https://www.googleapis.com/auth/gmail.send"
 SCOPES = ("openid", "email", GMAIL_SEND_SCOPE)
 GOOGLE_ISSUERS = frozenset({"https://accounts.google.com", "accounts.google.com"})
 
+# O cliente OAuth "app para computador" do Interlinear (decisão do usuário,
+# 2026-12-12). Para o Google, esse tipo de cliente é público: o id e o secret
+# vão dentro de qualquer app distribuído, e quem protege o login é o PKCE.
+# Ficam vazios até o projeto do Google Cloud existir (checklist do teste real
+# em docs-local/envio-kindle-fase0.md); vazios e sem as variáveis de ambiente
+# abaixo, o login com Google fica indisponível.
+GOOGLE_CLIENT_ID = ""
+GOOGLE_CLIENT_SECRET = ""  # nosec B105
+
+# As variáveis valem por cima das constantes (desenvolvimento e testes).
 # Nomes, não segredos: o bandit se engana.
 CLIENT_ID_ENV = "INTERLINEAR_GOOGLE_CLIENT_ID"
 CLIENT_SECRET_ENV = "INTERLINEAR_GOOGLE_CLIENT_SECRET"  # nosec B105
@@ -89,10 +99,17 @@ class OAuthClient:
 
 
 def oauth_client() -> OAuthClient | None:
-    client_id = os.environ.get(CLIENT_ID_ENV, "").strip()
-    if not client_id:
-        return None
-    return OAuthClient(client_id, os.environ.get(CLIENT_SECRET_ENV, "").strip())
+    """O cliente OAuth: variável de ambiente por cima da constante, ou None.
+
+    Se o id vem da variável, o secret também vem dela (mesmo vazio): não se
+    mistura o id de um projeto com o secret de outro.
+    """
+    from_env = os.environ.get(CLIENT_ID_ENV, "").strip()
+    if from_env:
+        return OAuthClient(from_env, os.environ.get(CLIENT_SECRET_ENV, "").strip())
+    if GOOGLE_CLIENT_ID.strip():
+        return OAuthClient(GOOGLE_CLIENT_ID.strip(), GOOGLE_CLIENT_SECRET.strip())
+    return None
 
 
 def in_container() -> bool:
@@ -112,7 +129,10 @@ def unavailable_reason() -> str:
             "Use o envio pelo SMTP."
         )
     if oauth_client() is None:
-        return "Esta instalação não tem um cliente OAuth do Google configurado."
+        return (
+            "Esta versão do Interlinear ainda não tem o login com Google configurado "
+            "(falta o cliente OAuth do Google). Use o envio pelo SMTP."
+        )
     return ""
 
 
