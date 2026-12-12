@@ -25,6 +25,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from ..core.epub_check import SEND_METHODS
 from . import keychain
 from .mail import SMTP_SECURITY, MailError, SmtpConfig, kindle_address, smtp_host_warning
 
@@ -73,7 +74,7 @@ class SmtpSettings:
 @dataclass
 class KindleSettings:
     destinations: list[Destination] = field(default_factory=list)
-    # Forma de envio. Só "smtp" nesta fase; "google" vem na Fase 3.
+    # Forma de envio: "smtp" ou "google" (Gmail API, só no app instalado).
     method: str = "smtp"
     smtp: SmtpSettings = field(default_factory=SmtpSettings)
 
@@ -106,7 +107,8 @@ class KindleSettings:
             security=str(raw.get("security", "starttls")),
             username=str(raw.get("username", "")),
         )
-        return cls(destinations=destinations, method="smtp", smtp=smtp)
+        method = data.get("method") if data.get("method") in SEND_METHODS else "smtp"
+        return cls(destinations=destinations, method=method, smtp=smtp)
 
     def destination(self, destination_id: str) -> Destination | None:
         return next((d for d in self.destinations if d.id == destination_id), None)
@@ -161,7 +163,10 @@ def validate(payload: dict[str, Any]) -> KindleSettings:
         raise KindleSettingsError(warning)
     username = str(raw.get("username") or "").strip()
     smtp = SmtpSettings(preset=preset, host=host, port=port, security=security, username=username)
-    return KindleSettings(destinations=destinations, method="smtp", smtp=smtp)
+    method = str(payload.get("method") or "smtp")
+    if method not in SEND_METHODS:
+        raise KindleSettingsError(f"Forma de envio desconhecida: {method}.")
+    return KindleSettings(destinations=destinations, method=method, smtp=smtp)
 
 
 # --- Senha -------------------------------------------------------------------------

@@ -22,8 +22,8 @@ from fastapi import APIRouter, Body, HTTPException
 from ..core.epub_check import check_epub, has_errors, size_limit
 from ..core.epub_write import LAYOUTS, write_epub
 from ..deps import get_settings_store, get_store
-from ..integrations import kindle
-from ..integrations.mail import MailError, SmtpSender, build_message, deliver
+from ..integrations import google_auth, kindle
+from ..integrations.mail import MailError, MailSender, SmtpSender, build_message, deliver
 from .projects import export_filename
 
 log = logging.getLogger(__name__)
@@ -53,6 +53,8 @@ async def put_kindle_settings(payload: dict[str, Any] = Body(...)) -> dict[str, 
     ausente mantém. A senha nunca vai para o settings.json."""
     try:
         validated = kindle.validate(payload)
+        if validated.method == "google" and (reason := google_auth.unavailable_reason()):
+            raise kindle.KindleSettingsError(reason)
         if "password" in payload and payload["password"] is not None:
             await asyncio.to_thread(kindle.save_password, str(payload["password"]))
     except kindle.KindleSettingsError as exc:
@@ -160,8 +162,7 @@ async def send_to_kindle(project_id: str, payload: dict[str, Any] = Body(...)) -
 
     # Confere antes de abrir a tarefa o que não depende do livro.
     try:
-        config = kindle.smtp_config(settings)
-        sender = SmtpSender(config)
+        route = await asyncio.to_thread(_route, settings)
     except MailError as exc:
         raise HTTPException(400, exc.message) from exc
 
@@ -173,7 +174,7 @@ async def send_to_kindle(project_id: str, payload: dict[str, Any] = Body(...)) -
 
     async def run() -> None:
         try:
-            await asyncio.to_thread(_send, job, sender, config.username, config.host)
+            await asyncio.to_thread(_send, job, route)
             job.status = "done"
             job.note = SENT_NOTE
         except MailError as exc:
@@ -196,8 +197,34 @@ async def send_to_kindle(project_id: str, payload: dict[str, Any] = Body(...)) -
     return {"job": job.to_dict()}
 
 
-def _send(job: SendJob, sender: SmtpSender, from_address: str, host: str) -> None:
+@dataclass
+class _Route:
+    """Como este envio sai: quem entrega, de que endereço, até que tamanho."""
+
+    method: str
+    sender: MailSender
+    from_address: str
+    max_bytes: int
+
+
+def _route(settings: kindle.KindleSettings) -> _Route:
+    """A forma de envio escolhida, pronta. MailError se não dá para usar."""
+    if settings.method == "google":
+        reason = google_auth.unavailable_reason()
+        auth = google_auth.get_auth()
+        if reason or auth is None:
+            raise MailError(reason or "O login com Google não está disponível.")
+        email = auth.email
+        if not email:
+            raise MailError(f"Nenhuma conta do Google conectada. {google_auth.LOGIN_AGAIN}")
+        return _Route("google", google_auth.gmail_sender(auth), email, size_limit("google"))
+    config = kindle.smtp_config(settings)
+    return _Route("smtp", SmtpSender(config), config.username, size_limit("smtp", config.host))
+
+
+def _send(job: SendJob, route: _Route) -> None:
     """Gera, confere e entrega (numa thread). MailError para o que a pessoa resolve."""
+    sender, from_address = route.sender, route.from_address
     store = get_store()
     document = store.load_document(job.project_id, with_images=True)
     filename = export_filename(document, job.layout)
@@ -207,7 +234,7 @@ def _send(job: SendJob, sender: SmtpSender, from_address: str, host: str) -> Non
         job.size_bytes = path.stat().st_size
 
         job.stage = "checking"
-        problems = check_epub(path, max_bytes=size_limit("smtp", host))
+        problems = check_epub(path, max_bytes=route.max_bytes)
         job.problems = [p.to_dict() for p in problems]
         if has_errors(problems):
             raise MailError("O EPUB tem problemas que fariam a Amazon recusá-lo. Nada foi enviado.")
@@ -224,7 +251,7 @@ def _send(job: SendJob, sender: SmtpSender, from_address: str, host: str) -> Non
         deliver(sender, message)
 
     entry = {
-        "method": "smtp",
+        "method": route.method,
         "from": from_address,
         "to": job.destination,
         "layout": job.layout,
