@@ -67,6 +67,17 @@ async def put_kindle_settings(payload: dict[str, Any] = Body(...)) -> dict[str, 
     return {"kindle": kindle.redacted(validated)}
 
 
+@router.get("/api/projects/{project_id}/kindle-history")
+async def kindle_history(project_id: str) -> dict[str, Any]:
+    """Os envios que o servidor de e-mail aceitou, do mais antigo ao mais novo
+    (a tela inverte)."""
+    store = get_store()
+    if store.get_meta(project_id) is None:
+        raise HTTPException(404, "Projeto não encontrado")
+    sends = await asyncio.to_thread(kindle.load_history, store.project_dir(project_id))
+    return {"sends": sends}
+
+
 @router.post("/api/kindle/test")
 async def test_kindle_smtp() -> dict[str, Any]:
     """Conecta e autentica no SMTP, sem mandar e-mail (decisão do usuário,

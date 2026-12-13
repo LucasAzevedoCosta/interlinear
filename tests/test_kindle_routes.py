@@ -133,7 +133,8 @@ def test_preferencias_padrao(client):
     data = client.get("/api/kindle/settings").json()["kindle"]
     assert data["destinations"] == []
     assert data["method"] == "smtp"
-    assert data["password"] == {"source": "", "env": "INTERLINEAR_SMTP_PASSWORD"}
+    assert data["password"]["source"] == ""
+    assert data["password"]["env"] == "INTERLINEAR_SMTP_PASSWORD"
     assert data["keychain_available"] is False
     assert set(data["presets"]) == {"gmail", "icloud", "yahoo", "other"}
 
@@ -288,6 +289,10 @@ def test_envio_completo_grava_o_historico(client, com_senha):
     assert entry["at"]
     assert SENHA not in json.dumps(history)
 
+    via_rota = client.get(f"/api/projects/{project_id}/kindle-history")
+    assert via_rota.status_code == 200
+    assert via_rota.json() == {"sends": history["sends"]}
+
 
 def test_erro_na_checagem_bloqueia_o_envio(client, com_senha, monkeypatch):
     settings = _configure(client)
@@ -402,3 +407,32 @@ def test_envio_sem_senha_nem_comeca(client):
 
 def test_tarefa_inexistente(client):
     assert client.get("/api/kindle/jobs/nao-existe").status_code == 404
+
+
+# --- Histórico e textos da tela ----------------------------------------------------
+
+
+def test_historico_de_projeto_inexistente(client):
+    assert client.get("/api/projects/nao-existe/kindle-history").status_code == 404
+
+
+def test_historico_vazio(client):
+    project_id = _project()
+    response = client.get(f"/api/projects/{project_id}/kindle-history")
+    assert response.status_code == 200
+    assert response.json() == {"sends": []}
+
+
+def test_preferencias_trazem_os_textos_da_tela(client, com_senha, monkeypatch):
+    # Com a variável de ambiente, não há mensagem de "falta senha".
+    data = client.get("/api/kindle/settings").json()["kindle"]
+    assert data["password"]["message"] == ""
+    aviso = data["host_warnings"]["smtp-mail.outlook.com"]
+    assert "A Microsoft não aceita mais senha" in aviso
+
+    # Sem chaveiro e sem variável, a mensagem diz o que fazer.
+    monkeypatch.delenv("INTERLINEAR_SMTP_PASSWORD")
+    data = client.put("/api/kindle/settings", json={"destinations": [KINDLE], "smtp": SMTP}).json()[
+        "kindle"
+    ]
+    assert "INTERLINEAR_SMTP_PASSWORD" in data["password"]["message"]

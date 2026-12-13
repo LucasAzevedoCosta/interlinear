@@ -27,7 +27,15 @@ from typing import Any
 
 from ..core.epub_check import SEND_METHODS
 from . import keychain
-from .mail import SMTP_SECURITY, MailError, SmtpConfig, kindle_address, smtp_host_warning
+from .mail import (
+    OUTLOOK_HOSTS,
+    OUTLOOK_WARNING,
+    SMTP_SECURITY,
+    MailError,
+    SmtpConfig,
+    kindle_address,
+    smtp_host_warning,
+)
 
 # Nomes (da variável e do item no chaveiro), não senhas: o bandit se engana.
 PASSWORD_ENV = "INTERLINEAR_SMTP_PASSWORD"  # nosec B105
@@ -231,8 +239,17 @@ def smtp_config(settings: KindleSettings) -> SmtpConfig:
 def redacted(settings: KindleSettings) -> dict[str, Any]:
     """Para a tela: as preferências e de onde vem a senha, nunca a senha."""
     data = settings.to_dict()
-    data["password"] = {"source": password_source(), "env": PASSWORD_ENV}
-    data["keychain_available"] = keychain.available()
+    has_keychain = keychain.available()
+    source = password_source()
+    data["password"] = {
+        "source": source,
+        "env": PASSWORD_ENV,
+        # O texto de "sem chaveiro e sem variável", para a tela não copiar.
+        "message": unavailable_message() if not source and not has_keychain else "",
+    }
+    data["keychain_available"] = has_keychain
+    # Servidores que o backend recusa, com o aviso, para a tela avisar na hora.
+    data["host_warnings"] = {host: OUTLOOK_WARNING for host in OUTLOOK_HOSTS}
     data["presets"] = SMTP_PRESETS
     return data
 
