@@ -99,6 +99,13 @@ function toast(message, tone = 'info', action = null) {
   toast._timer = setTimeout(() => { element.hidden = true; }, delay);
 }
 
+// O kindle.js carrega depois deste arquivo. Quem chama o módulo na carga da
+// página (antes de ele existir) passa por aqui, em vez de levar um
+// ReferenceError.
+function kindleHook(name) {
+  if (typeof Kindle !== 'undefined') Kindle[name]();
+}
+
 /* ----------------------------------------------------------------- rotas */
 
 /* As configurações são uma página, não uma gaveta: têm endereço próprio, o
@@ -638,6 +645,7 @@ async function openProject(projectId) {
     Original.reset();
     Layout.open();
     Tools.open();
+    kindleHook('onProjectOpen');
     Typography.reset();
     for (const id of ['homeBtn', 'exportBtn', 'bookBar']) $(id).hidden = false;
 
@@ -657,6 +665,7 @@ async function openProject(projectId) {
 
 function goHome() {
   flushSaves();
+  kindleHook('onProjectClose');
   stopPolling();
   state.project = null;
   state.doc = null;
@@ -3233,6 +3242,11 @@ function wire() {
   $('bookTranslationSheet').onclick = (event) => {
     if (event.target === $('bookTranslationSheet')) closeBookTranslation();
   };
+  $('exportKindle').onclick = () => { closeExportMenu(); Kindle.openSheet(); };
+  $('closeKindle').onclick = () => Kindle.closeSheet();
+  $('kindleSheet').onclick = (event) => {
+    if (event.target === $('kindleSheet')) Kindle.closeSheet();
+  };
   $('saveBookTranslation').onclick = () => saveBookTranslation(false);
   $('saveAndTranslate').onclick = () => saveBookTranslation(true);
   $('bookAlign').onclick = alignBook;
@@ -3353,6 +3367,7 @@ function wire() {
       closeSummary();
       closeExportMenu();
       closeBookTranslation();
+      Kindle.closeSheet();
     }
   });
 
@@ -3369,6 +3384,12 @@ function openExportMenu() {
   $('exportBilingualHint').textContent = translated
     ? 'O original menor, em cima de cada parágrafo traduzido'
     : 'Nada traduzido ainda';
+  // O item do Kindle só liga com destino e forma de envio prontos.
+  const kindle = Kindle.ready();
+  $('exportKindle').disabled = !kindle.ok;
+  $('exportKindleHint').textContent = kindle.ok
+    ? 'Manda o EPUB por e-mail para o seu Kindle'
+    : 'Configure em Configurações → Enviar para o Kindle';
   closeReviewMenu();
   $('exportMenu').hidden = false;
   $('exportBtn').setAttribute('aria-expanded', 'true');

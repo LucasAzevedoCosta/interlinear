@@ -38,6 +38,10 @@ const Layout = (() => {
     paragraph: { title: 'Parágrafo', node: 'paraPanel' },
     character: { title: 'Caractere', node: 'charPanel' },
     styles: { title: 'Estilos de parágrafo', node: 'stylesPanel' },
+    // Os envios deste livro ao Kindle (kindle.js). Nas áreas prontas entra como
+    // aba atrás da Prévia; quem já mexeu numa área (viva) só o vê pelo menu
+    // Janela ou depois de Redefinir.
+    kindle: { title: 'Envios ao Kindle', node: 'kindlePanel' },
   };
 
   // Onde um painel reaberto pelo menu Janela entra, se não houver referência.
@@ -52,6 +56,8 @@ const Layout = (() => {
     paragraph: { referencePanel: 'props', direction: 'within' },
     character: { referencePanel: 'props', direction: 'within' },
     styles: { referencePanel: 'props', direction: 'below' },
+    // Junto da Prévia, como as áreas prontas o põem.
+    kindle: { referencePanel: 'preview', direction: 'within' },
   };
 
   function addChapters(api) {
@@ -63,6 +69,13 @@ const Layout = (() => {
   function addOriginalTab(api) {
     api.addPanel({ id: 'original', component: 'original', title: PANELS.original.title,
       position: { referencePanel: 'editor', direction: 'within' }, inactive: true });
+  }
+
+  // O histórico de envios ao Kindle como aba atrás da Prévia. Chamado logo
+  // depois de a Prévia entrar, para a aba ter onde se juntar.
+  function addKindleTab(api) {
+    api.addPanel({ id: 'kindle', component: 'kindle', title: PANELS.kindle.title,
+      position: { referencePanel: 'preview', direction: 'within' }, inactive: true });
   }
 
   function sizeGroup(api, panelId, width) {
@@ -81,6 +94,7 @@ const Layout = (() => {
         addOriginalTab(api);
         api.addPanel({ id: 'preview', component: 'preview', title: PANELS.preview.title,
           position: { referencePanel: 'editor', direction: 'right' } });
+        addKindleTab(api);
         sizeGroup(api, 'chapters', 232);
         sizeGroup(api, 'preview', Math.round(api.width * 0.36));
       },
@@ -95,6 +109,7 @@ const Layout = (() => {
         // A prévia fica como aba atrás do texto: um clique e ela aparece.
         api.addPanel({ id: 'preview', component: 'preview', title: PANELS.preview.title,
           position: { referencePanel: 'editor', direction: 'within' }, inactive: true });
+        addKindleTab(api);
         sizeGroup(api, 'chapters', 200);
       },
     },
@@ -107,6 +122,7 @@ const Layout = (() => {
         addOriginalTab(api);
         api.addPanel({ id: 'preview', component: 'preview', title: PANELS.preview.title,
           position: { referencePanel: 'editor', direction: 'right' } });
+        addKindleTab(api);
         // Coluna da direita: o bloco selecionado em cima, os estilos embaixo.
         api.addPanel({ id: 'props', component: 'props', title: PANELS.props.title,
           position: { referencePanel: 'preview', direction: 'right' } });
@@ -130,6 +146,7 @@ const Layout = (() => {
         addOriginalTab(api);
         api.addPanel({ id: 'preview', component: 'preview', title: PANELS.preview.title,
           position: { referencePanel: 'editor', direction: 'right' } });
+        addKindleTab(api);
         sizeGroup(api, 'chapters', 200);
         sizeGroup(api, 'preview', Math.round((api.width - 200) / 2));
       },

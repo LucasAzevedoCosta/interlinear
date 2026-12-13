@@ -78,6 +78,11 @@
             <b>Bilíngue, parágrafo a parágrafo</b>
             <span id="exportBilingualHint">O original menor, em cima de cada parágrafo traduzido</span>
           </button>
+          <hr class="menu__sep"/>
+          <button role="menuitem" id="exportKindle">
+            <b>Enviar ao Kindle…</b>
+            <span id="exportKindleHint">Manda o EPUB por e-mail para o seu Kindle</span>
+          </button>
         </span>
       </span>
       <button class="btn btn--quiet" id="settingsBtn">Configurações</button>
@@ -202,6 +207,7 @@
     <section class="tpanel" id="paraPanel" aria-label="Parágrafo"></section>
     <section class="tpanel" id="charPanel" aria-label="Caractere"></section>
     <section class="tpanel" id="stylesPanel" aria-label="Estilos de parágrafo"></section>
+    <section class="tpanel kindle-panel" id="kindlePanel" aria-label="Envios ao Kindle"></section>
     </div>
 
   </main>
@@ -355,6 +361,32 @@
       <button class="btn btn--primary" id="saveBookTranslation">Salvar</button>
       <button class="btn btn--primary" id="saveAndTranslate" hidden>Salvar e traduzir</button>
     </div>
+  </div>
+</div>
+
+<!-- Enviar o livro ao Kindle por e-mail -->
+<div class="sheet" id="kindleSheet" hidden>
+  <div class="sheet__panel" role="dialog" aria-labelledby="kindleHeading">
+    <div class="sheet__head">
+      <h2 id="kindleHeading">Enviar ao Kindle</h2>
+      <button class="btn btn--quiet" id="closeKindle">Fechar</button>
+    </div>
+
+    <fieldset class="layout-choice kindle-layouts" id="kindleLayouts">
+      <legend>Formato</legend>
+    </fieldset>
+
+    <div class="field">
+      <label for="kindleDestination">Kindle</label>
+      <select id="kindleDestination"></select>
+    </div>
+    <p class="field__hint" id="kindleFrom"></p>
+
+    <div class="row row--start">
+      <button class="btn btn--primary" id="kindleSend">Enviar</button>
+    </div>
+
+    <div class="kindle-result" id="kindleResult" aria-live="polite"></div>
   </div>
 </div>
 
@@ -581,6 +613,96 @@
       <button class="btn btn--primary" id="saveSettings">Salvar preferências</button>
     </section>
 
+    <section class="settings__block" id="kindleBlock">
+      <h2>Enviar para o Kindle</h2>
+      <p class="field__hint">
+        O Interlinear manda o EPUB por e-mail para o endereço do seu Kindle. A
+        Amazon só aceita e-mails de remetentes que você aprovou, e não avisa o
+        Interlinear quando recusa um arquivo: o aviso chega no seu e-mail.
+      </p>
+
+      <h3 class="settings__sub">Seus Kindles</h3>
+      <div id="kindleList"></div>
+      <div class="row">
+        <div class="field">
+          <label for="kindleLabel">Nome</label>
+          <input type="text" id="kindleLabel" placeholder="Ex.: Kindle da sala" autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label for="kindleAddress">Endereço do Kindle</label>
+          <input type="text" id="kindleAddress" placeholder="nome_xyz@kindle.com" autocomplete="off"/>
+        </div>
+      </div>
+      <button class="btn" id="kindleAdd">Adicionar Kindle</button>
+      <p class="field__hint">
+        O endereço fica na Amazon, em Preferências → Configurações de documentos pessoais.
+      </p>
+
+      <h3 class="settings__sub">Como enviar</h3>
+      <fieldset class="choice">
+        <label class="choice__option">
+          <input type="radio" name="kindleMethod" value="google"/>
+          <span>
+            <b>Entrar com Google (Gmail)</b>
+            <span id="kindleGoogleReason"></span>
+          </span>
+        </label>
+        <label class="choice__option">
+          <input type="radio" name="kindleMethod" value="smtp"/>
+          <span>
+            <b>Usar outro e-mail (SMTP)</b>
+          </span>
+        </label>
+      </fieldset>
+
+      <div class="connect" id="kindleGoogle" aria-live="polite" hidden></div>
+
+      <div id="kindleSmtp" hidden>
+        <div class="field">
+          <label for="kindleSmtpPreset">Provedor</label>
+          <select id="kindleSmtpPreset"></select>
+        </div>
+        <div class="row">
+          <div class="field">
+            <label for="kindleSmtpHost">Servidor</label>
+            <input type="text" id="kindleSmtpHost" autocomplete="off"/>
+          </div>
+          <div class="field">
+            <label for="kindleSmtpPort">Porta</label>
+            <input type="number" id="kindleSmtpPort" min="1" max="65535"/>
+          </div>
+          <div class="field">
+            <label for="kindleSmtpSecurity">Segurança</label>
+            <select id="kindleSmtpSecurity">
+              <option value="ssl">SSL (porta 465)</option>
+              <option value="starttls">STARTTLS (porta 587)</option>
+            </select>
+          </div>
+        </div>
+        <p class="field__hint" id="kindleHostWarning" data-tone="error" hidden></p>
+        <div class="field">
+          <label for="kindleSmtpUser">Usuário (seu e-mail)</label>
+          <input type="email" id="kindleSmtpUser" autocomplete="off"/>
+        </div>
+        <div class="field">
+          <label for="kindleSmtpPassword">Senha de app</label>
+          <input type="password" id="kindleSmtpPassword" autocomplete="off"/>
+          <p class="field__hint" id="kindlePasswordHint"></p>
+          <p class="field__hint">
+            A maioria dos provedores exige uma senha de app, criada nas
+            configurações de segurança da conta, e não a senha normal.
+          </p>
+        </div>
+        <div class="row row--start">
+          <button class="btn btn--primary" id="kindleSave">Salvar</button>
+          <button class="btn" id="kindleTest">Testar conexão</button>
+        </div>
+      </div>
+
+      <h3 class="settings__sub">Aprove o remetente na Amazon</h3>
+      <ol class="kindle-steps" id="kindleSteps"></ol>
+    </section>
+
   </div>
 </section>
 
@@ -595,5 +717,6 @@
 <script src="/typography.js"></script>
 <script src="/spacing.js"></script>
 <script src="/tools.js"></script>
+<script src="/kindle.js"></script>
 </body>
 </html>
