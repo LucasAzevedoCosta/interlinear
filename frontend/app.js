@@ -78,8 +78,9 @@ async function api(path, options = {}) {
 }
 
 // `action` ({label, onClick}) põe um botão no aviso, como "Desfazer". O aviso
-// fica mais tempo na tela para dar chance de clicar.
-function toast(message, tone = 'info', action = null) {
+// fica mais tempo na tela para dar chance de clicar. `duration` (ms) troca o
+// tempo padrão, para mensagens longas que pedem leitura.
+function toast(message, tone = 'info', action = null, duration = 0) {
   const element = $('toast');
   element.textContent = message;
   if (action) {
@@ -95,7 +96,7 @@ function toast(message, tone = 'info', action = null) {
   element.dataset.tone = tone;
   element.hidden = false;
   clearTimeout(toast._timer);
-  const delay = tone === 'error' ? 7000 : action ? 8000 : 3200;
+  const delay = duration || (tone === 'error' ? 7000 : action ? 8000 : 3200);
   toast._timer = setTimeout(() => { element.hidden = true; }, delay);
 }
 
@@ -3407,7 +3408,39 @@ function closeExportMenu() {
 async function exportEpub(layout) {
   closeExportMenu();
   await flushSaves();
-  window.location = `/api/projects/${state.project.id}/export?layout=${layout}`;
+  const projectId = state.project.id;
+  window.location = `/api/projects/${projectId}/export?layout=${layout}`;
+  // A conferência roda à parte: o download já saiu e não espera por ela.
+  warnExportProblems(projectId, layout);
+}
+
+// Avisa, sem bloquear, o que a conferência do EPUB achou (a mesma que o envio
+// ao Kindle faz). Falha aqui só vai para o console: o arquivo já foi baixado,
+// e um erro na tela confundiria.
+async function warnExportProblems(projectId, layout) {
+  let problems;
+  try {
+    const data = await api(`/api/projects/${projectId}/export/check?layout=${layout}`);
+    problems = data.problems || [];
+  } catch (error) {
+    console.warn('Conferência do EPUB falhou:', error);
+    return;
+  }
+  if (state.project?.id !== projectId) return;
+  const errors = problems.filter((p) => p.severity === 'erro');
+  const first = errors[0] || problems[0];
+  if (!first) return;
+  const rest = problems.length - 1;
+  const text = first.message.replace(/\.$/, '');
+  const extra = rest ? ` (e mais ${rest})` : '';
+  if (errors.length) {
+    toast(
+      `O EPUB foi baixado, mas tem problemas que alguns leitores (e a Amazon) podem recusar: ${text}${extra}.`,
+      'error'
+    );
+  } else {
+    toast(`O EPUB foi baixado. Aviso: ${text}${extra}.`, 'info', null, 7000);
+  }
 }
 
 // O formato do livro traduzido (tela "Tradução deste livro"). Sem escolha,
