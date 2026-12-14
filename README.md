@@ -159,7 +159,9 @@ partir do código.
    parágrafos. Cada livro guarda os seus idiomas, o provedor e o formato
    (só a tradução ou bilíngue).
 5. **Exporte.** **Exportar EPUB → Traduzido** ou **Bilíngue**, e mande para o
-   leitor ([como pôr no Kindle](docs/guia.md#para-mandar-um-livro-do-interlinear-para-um-kindle)).
+   leitor ([como pôr no Kindle](docs/guia.md#para-mandar-um-livro-do-interlinear-para-um-kindle)),
+   ou use **Enviar ao Kindle…**, que manda o EPUB por e-mail direto para o
+   aparelho ([guia](docs/kindle.md)).
 
 ## Documentação
 
@@ -167,6 +169,7 @@ partir do código.
 | ---------- | ---- |
 | Como a bancada funciona: painéis, PDF original, estilos, atalhos | [docs/editor.md](docs/editor.md) |
 | Formatos do livro traduzido: só a tradução, bilíngue, frase a frase | [docs/traducao.md](docs/traducao.md) |
+| Mandar o livro direto para o Kindle: Google ou SMTP, aprovação na Amazon | [docs/kindle.md](docs/kindle.md) |
 | Provedores de IA, escolha de modelo, glossário, Claude pela assinatura | [docs/provedores.md](docs/provedores.md) |
 | Variáveis, onde ficam os dados, IA local, OCR em outros idiomas | [docs/configuracao.md](docs/configuracao.md) |
 | Por que converter PDF é difícil, a revisão por IA, custos | [docs/conversao.md](docs/conversao.md) |
