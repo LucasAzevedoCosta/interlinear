@@ -108,8 +108,9 @@ aposentado em agosto daquele ano.
 
 O caminho mais curto é **Exportar → Enviar ao Kindle…**, que manda o EPUB por
 e-mail ([guia](kindle.md)). Fora dele, use o **Send to Kindle** — pelo site,
-pelo e-mail do aparelho ou pelo app de desktop. **Não** copie o `.epub` por cabo USB: o arquivo até aparece na pasta,
-mas o comportamento é inconsistente e às vezes o aparelho simplesmente ignora.
+pelo e-mail do aparelho ou pelo app de desktop. **Não** copie o `.epub` por
+cabo USB: o arquivo até aparece na pasta, mas o comportamento é inconsistente e
+às vezes o aparelho simplesmente ignora.
 
 Só funciona com arquivo **sem DRM**, o que é o seu caso, já que o arquivo é
 gerado por você. O limite é de 50 MB por e-mail e de 200 MB pelo site.
