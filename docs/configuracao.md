@@ -23,6 +23,9 @@ docker compose up -d     # recria o container com os valores novos
 | `INTERLINEAR_ANTHROPIC_KEY` | Idem, Anthropic                                   |
 | `INTERLINEAR_GOOGLE_KEY`    | Idem, Google                                      |
 | `INTERLINEAR_COMPAT_KEY`    | Idem, endpoint compatível (OpenRouter etc.)       |
+| `INTERLINEAR_SMTP_PASSWORD` | Senha de app do [envio ao Kindle](kindle.md) por SMTP, tem prioridade sobre a guardada no chaveiro. No Docker é o único jeito |
+| `INTERLINEAR_GOOGLE_CLIENT_ID` | Fora do Docker, para usar outro cliente OAuth do Google no "Entrar com Google" |
+| `INTERLINEAR_GOOGLE_CLIENT_SECRET` | Fora do Docker, o secret desse outro cliente, se o Google tiver dado um |
 | `INTERLINEAR_OLLAMA_URL`    | Endereço padrão do Ollama (no container, `host.docker.internal:11434`) |
 | `INTERLINEAR_LMSTUDIO_URL`  | Endereço padrão do LM Studio (no container, `host.docker.internal:1234`) |
 | `INTERLINEAR_DATA_DIR`      | Pasta dos projetos e preferências (no container, `/data`) |
