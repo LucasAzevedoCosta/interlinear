@@ -1537,6 +1537,7 @@ button {
 
 .field input[type="text"],
 .field input[type="password"],
+.field input[type="email"],
 .field input[type="number"],
 .field select,
 .field textarea {
@@ -1961,3 +1962,33 @@ button {
   line-height: 1.6;
 }
 
+
+/* ------------------------------------------------------ envio ao Kindle
+
+   O bloco das Configurações, a folha de envio e o painel de envios
+   (kindle.js). Só o que as classes que já existem não cobrem. */
+
+.field__hint[data-tone="error"] { color: #e58a8a; }
+
+.kindle-item { display: flex; align-items: center; gap: 4px; padding: 5px 0; font-size: 13px; }
+.kindle-item span { color: var(--on-bench-dim); }
+
+.kindle-steps { margin: 0 0 14px; padding-left: 20px; font-size: 13px; line-height: 1.7; }
+.kindle-steps a { color: var(--pencil); }
+
+.kindle-result { margin-top: 16px; font-size: 13px; line-height: 1.5; }
+.kindle-result p { margin: 0 0 6px; }
+.kindle-result ul { margin: 0 0 6px; padding-left: 18px; font-size: 12px; color: var(--on-bench-dim); }
+.kindle-result__error { color: #e58a8a; }
+
+.kindle-panel__list { list-style: none; margin: 0; padding: 0; }
+.kindle-panel__list li {
+  padding: 7px 0;
+  border-top: 1px solid var(--rule);
+  color: var(--on-bench);
+  line-height: 1.5;
+}
+
+/* Sem a classe .field: o `.field > label` achataria os itens do formato. */
+.kindle-layouts { margin: 0 0 14px; }
+#kindleFrom { margin-bottom: 10px; }

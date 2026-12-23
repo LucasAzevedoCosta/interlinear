@@ -13,6 +13,7 @@ vez, comece por aqui.
 | Por que converter PDF é difícil, limitações, papel do preview, revisão por IA, custos | [`conversao.md`](conversao.md) |
 | A bancada: painéis, PDF original, estilos, espaçamento, atalhos | [`editor.md`](editor.md) |
 | Formatos do livro traduzido: só a tradução, bilíngue, frase a frase | [`traducao.md`](traducao.md) |
+| Mandar o livro direto para o Kindle: Google ou SMTP, aprovação na Amazon | [`kindle.md`](kindle.md) |
 | Provedores de IA, escolha de modelo, glossário, Claude pela assinatura | [`provedores.md`](provedores.md) |
 | Variáveis de ambiente, dados, rede, OCR em outros idiomas | [`configuracao.md`](configuracao.md) |
 | Como contribuir pela primeira vez | [`primeira-contribuicao.md`](primeira-contribuicao.md) |
@@ -105,12 +106,14 @@ aposentado em agosto daquele ano.
 
 ### Para mandar um livro do Interlinear para um Kindle
 
-Use o **Send to Kindle** — pelo site, pelo e-mail do aparelho ou pelo app de
-desktop. **Não** copie o `.epub` por cabo USB: o arquivo até aparece na pasta,
-mas o comportamento é inconsistente e às vezes o aparelho simplesmente ignora.
+O caminho mais curto é **Exportar → Enviar ao Kindle…**, que manda o EPUB por
+e-mail ([guia](kindle.md)). Fora dele, use o **Send to Kindle** — pelo site,
+pelo e-mail do aparelho ou pelo app de desktop. **Não** copie o `.epub` por
+cabo USB: o arquivo até aparece na pasta, mas o comportamento é inconsistente e
+às vezes o aparelho simplesmente ignora.
 
 Só funciona com arquivo **sem DRM**, o que é o seu caso, já que o arquivo é
-gerado por você. Há um limite de 200 MB por arquivo.
+gerado por você. O limite é de 50 MB por e-mail e de 200 MB pelo site.
 
 A vantagem de ter o livro em EPUB: se um dia você trocar de aparelho, ele vai
 junto. Não fica preso no formato da Amazon.
@@ -254,6 +257,7 @@ backend/interlinear/
     sentences.py   divisão em frases, para o frase a frase
     epub_write.py  capítulos → EPUB 3 (só a tradução, original, bilíngue)
     epub_read.py   EPUB → blocos
+    epub_check.py  conferência do EPUB antes de sair do app (estrutura, tamanho)
     storage.py     projetos em disco, gravação atômica
   ai/
     base.py        interface comum, retentativa com espera exponencial
@@ -264,6 +268,11 @@ backend/interlinear/
     visual_reviewer.py  revisão pela imagem da página
     review_validation.py  confere cada proposta contra o livro
     review_apply.py       sugestões: aplicar, rejeitar, desfazer
+  integrations/    o que fala com serviços de fora
+    mail.py        mensagem com o EPUB, envio por SMTP
+    google_auth.py login com Google (OAuth com PKCE) e envio pela Gmail API
+    kindle.py      preferências, senha do SMTP e histórico de envios
+    keychain.py    chaveiro do sistema
   jobs.py          tarefas em segundo plano: importação, tradução, revisão
   routes/          HTTP
 frontend/          JavaScript puro, sem build
@@ -275,6 +284,7 @@ frontend/          JavaScript puro, sem build
   spacing.js       espaço entre blocos e o "+" entre eles
   tools.js         barra de ferramentas e atalhos
   history.js       desfazer e refazer da formatação
+  kindle.js        envio ao Kindle: configurações, folha de envio e painel
   vendor/          dockview-core, o encaixe dos painéis
 ```
 

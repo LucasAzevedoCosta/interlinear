@@ -1,0 +1,25 @@
+{
+  "_origem": "Derivado da documentação, não resposta real. Montado em 2026-12-11 a partir da página do Google sobre OAuth 2.0 para apps de computador. Substituir pelo que o teste real mostrar (checklist em docs-local/envio-kindle-fase0.md).",
+  "_fonte": "https://developers.google.com/identity/protocols/oauth2/native-app",
+  "endpoint": "https://accounts.google.com/o/oauth2/v2/auth",
+  "parametros_obrigatorios": {
+    "client_id": "000000000000-exemplo.apps.googleusercontent.com",
+    "redirect_uri": "http://127.0.0.1:8000/oauth/google/callback",
+    "response_type": "code",
+    "scope": "openid email https://www.googleapis.com/auth/gmail.send",
+    "code_challenge": "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+    "code_challenge_method": "S256",
+    "state": "estado-aleatorio-de-uso-unico"
+  },
+  "parametros_opcionais": {
+    "login_hint": "endereço ou sub, para preencher a conta na tela do Google",
+    "prompt": "consent: força emitir refresh token novo quando já existe uma autorização"
+  },
+  "_notas": [
+    "code_verifier: 43 a 128 caracteres; sem code_challenge_method o Google assume 'plain'.",
+    "O par code_verifier/code_challenge acima é o exemplo do RFC 7636 (apêndice B), não do Google: code_verifier = dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk.",
+    "redirect_uri: http://127.0.0.1:<porta> ou http://[::1]:<porta>; localhost é aceito mas pode esbarrar em firewall. A página manda escutar numa 'porta livre aleatória' e não diz que a porta precisa estar cadastrada. Se um caminho depois da porta (/oauth/google/callback) é aceito: conferir no teste real.",
+    "access_type=offline e include_granted_scopes não aparecem na página de app de computador: lá, refresh token sempre vem para app instalado e autorização incremental não é suportada.",
+    "openid + email são escopos de login; gmail.send não é. Com os dois tipos no pedido, o Google mostra a tela de consentimento granular e a pessoa pode desmarcar gmail.send."
+  ]
+}

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+import tempfile
 from pathlib import Path
 from typing import Any, Callable, TypeVar
 
@@ -15,6 +16,7 @@ from ..ai.review_apply import open_suspects
 from ..core import editing
 from ..core import styles as book_styles
 from ..core.blocks import Block, Chapter, Document, new_id
+from ..core.epub_check import check_epub
 from ..core.epub_write import LAYOUTS, book_css, chapter_to_xhtml, write_epub
 from ..core.importer import ImportOptions, import_file
 from ..core.page_image import page_sizes, render_page
@@ -581,6 +583,12 @@ _LAYOUT_SUFFIX = {
 }
 
 
+def export_filename(document: Document, layout: str) -> str:
+    """O nome do EPUB exportado: título e formato. O envio ao Kindle usa o mesmo."""
+    safe_title = "".join(c for c in document.title if c.isalnum() or c in " -_").strip() or "livro"
+    return f"{safe_title} ({_LAYOUT_SUFFIX[layout]}).epub"
+
+
 def _layout_param(layout: str | None, translated: bool) -> str:
     """O formato pedido: `layout`, ou o `translated` de antes (só os dois de sempre)."""
     if layout is None:
@@ -601,9 +609,7 @@ async def export_epub(
     store = get_store()
     document = await _load(store, project_id, with_images=True)
 
-    suffix = _LAYOUT_SUFFIX[chosen]
-    safe_title = "".join(c for c in document.title if c.isalnum() or c in " -_").strip() or "livro"
-    output = store.project_dir(project_id) / f"{safe_title} ({suffix}).epub"
+    output = store.project_dir(project_id) / export_filename(document, chosen)
 
     await asyncio.to_thread(write_epub, document, output, layout=chosen)
 
@@ -612,6 +618,32 @@ async def export_epub(
         media_type="application/epub+zip",
         filename=output.name,
     )
+
+
+def _write_and_check(document: Document, layout: str) -> list[dict[str, str]]:
+    """Grava o EPUB numa pasta temporária e devolve os problemas encontrados."""
+    with tempfile.TemporaryDirectory(prefix="interlinear-check-") as folder:
+        path = write_epub(document, Path(folder) / "livro.epub", layout=layout)
+        return [problem.to_dict() for problem in check_epub(path)]
+
+
+@router.get("/{project_id}/export/check")
+async def export_check(
+    project_id: str,
+    translated: bool = Query(True),
+    layout: str | None = Query(None, description="original, translated ou paragraph"),
+) -> dict[str, Any]:
+    """Os problemas estruturais do EPUB que a exportação geraria, no formato pedido.
+
+    Só informa: o download comum não é bloqueado por nenhum deles (decisão do
+    usuário, 2026-12-11). Sem limite de tamanho, que só vale para o envio ao
+    Kindle. O arquivo vai para uma pasta temporária, para não trocar o EPUB
+    que a pessoa já baixou.
+    """
+    chosen = _layout_param(layout, translated)
+    document = await _load(get_store(), project_id, with_images=True)
+    problems = await asyncio.to_thread(_write_and_check, document, chosen)
+    return {"layout": chosen, "problems": problems}
 
 
 # --------------------------------------------------------------------------

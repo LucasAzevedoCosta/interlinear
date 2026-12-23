@@ -106,6 +106,9 @@ class Settings:
     review_threshold: float = 0.9
     # Revisar os trechos duvidosos assim que a importação de um PDF termina.
     review_after_import: bool = False
+    # Envio ao Kindle (integrations/kindle.py): lista de Kindles e dados do
+    # SMTP, sem a senha, que fica no chaveiro ou numa variável de ambiente.
+    kindle: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -121,6 +124,7 @@ class Settings:
             "review_mode": self.review_mode,
             "review_threshold": self.review_threshold,
             "review_after_import": self.review_after_import,
+            "kindle": self.kindle,
         }
 
     def redacted(self) -> dict[str, Any]:
@@ -151,6 +155,7 @@ class Settings:
             else data["review_mode"],
             review_threshold=clamp_threshold(data.get("review_threshold", 0.9)),
             review_after_import=bool(data.get("review_after_import", False)),
+            kindle=data["kindle"] if isinstance(data.get("kindle"), dict) else {},
         )
 
     def get_provider(self, provider_id: str | None = None) -> ProviderProfile | None:

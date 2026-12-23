@@ -1,0 +1,14 @@
+{
+  "_origem": "Derivado da documentação, não resposta real. Os valores de code e state são inventados; o formato (code ou error na query) vem da página do Google.",
+  "_fonte": "https://developers.google.com/identity/protocols/oauth2/native-app",
+  "casos": {
+    "sucesso": "/oauth/google/callback?state=estado-aleatorio-de-uso-unico&code=4/0Aexemplo-derivado-da-documentacao&scope=email%20openid%20https://www.googleapis.com/auth/gmail.send%20https://www.googleapis.com/auth/userinfo.email",
+    "sucesso_sem_gmail_send": "/oauth/google/callback?state=estado-aleatorio-de-uso-unico&code=4/0Aexemplo-derivado-da-documentacao&scope=email%20openid%20https://www.googleapis.com/auth/userinfo.email",
+    "recusado_pela_pessoa": "/oauth/google/callback?error=access_denied&state=estado-aleatorio-de-uso-unico",
+    "sem_state": "/oauth/google/callback?code=4/0Aexemplo-derivado-da-documentacao",
+    "state_errado": "/oauth/google/callback?state=outro-valor&code=4/0Aexemplo-derivado-da-documentacao"
+  },
+  "_notas": [
+    "A página garante só 'code' ou 'error' (error=access_denied quando a pessoa recusa). O parâmetro 'scope' no retorno é o que o Google costuma mandar, mas não está documentado nessa página: a fonte confiável dos escopos concedidos é o campo 'scope' da resposta do token."
+  ]
+}

@@ -16,6 +16,7 @@ A bancada é feita de painéis:
 | Texto | O editor, bloco a bloco |
 | Prévia | O capítulo como vai sair no EPUB, gerado pelo mesmo código da exportação |
 | Original · PDF | A página do PDF de onde o texto veio (só em livros importados de PDF) |
+| Envios ao Kindle | Os envios deste livro ao Kindle que o servidor de e-mail aceitou, do mais recente ao mais antigo. Nas áreas prontas começa como aba atrás da Prévia |
 | Propriedades, Parágrafo, Caractere, Estilos de parágrafo | A tipografia do bloco selecionado (seção 4) |
 
 Cada painel pode ser arrastado pela aba para qualquer lado, agrupado em abas

@@ -9,6 +9,23 @@ A seção de cada versão vira o texto do GitHub Release (veja
 
 ## [Unreleased]
 
+### Adicionado
+
+- **Enviar ao Kindle.** Exportar → **Enviar ao Kindle…** manda o EPUB
+  (original, traduzido ou bilíngue) por e-mail para o seu Kindle, sem baixar o
+  arquivo. Os Kindles ficam numa lista com nome em Configurações, com o passo
+  a passo para aprovar o remetente na Amazon ([docs/kindle.md](docs/kindle.md)).
+- Envio pelo seu e-mail (SMTP com TLS), com servidor e porta prontos para
+  Gmail, iCloud e Yahoo. A senha de app fica no chaveiro do sistema
+  (dependência nova: `keyring`); no Docker, vem de
+  `INTERLINEAR_SMTP_PASSWORD`. Outlook.com e Hotmail não entram: a Microsoft
+  não aceita mais senha no SMTP.
+- Painel **Envios ao Kindle**, com os envios de cada livro que o servidor de
+  e-mail aceitou. Se a Amazon recusar o arquivo, quem avisa é ela, por e-mail.
+- O EPUB é conferido antes de sair do app (estrutura, manifesto, XHTML,
+  metadados, imagens e tamanho). No envio ao Kindle, um problema grave
+  bloqueia; no download comum, aparece só como aviso.
+
 ## [0.2.0] - 2026-12-09
 
 O Interlinear sem Docker: aplicativo para macOS e Windows, pacote no PyPI e
